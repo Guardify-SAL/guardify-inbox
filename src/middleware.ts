@@ -42,6 +42,14 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  // Public sign-up is disabled for this deployment (Guardify):
+  // /signup always goes to /login, keeping any invite token.
+  if (request.nextUrl.pathname === '/signup') {
+    const url = request.nextUrl.clone()
+    url.pathname = '/login'
+    return withRefreshedCookies(NextResponse.redirect(url))
+  }
+
   // Auth pages - redirect to dashboard if already logged in.
   // Exception: when an invite token is in the query string we
   // send the already-signed-in user to /join/<token> instead so
