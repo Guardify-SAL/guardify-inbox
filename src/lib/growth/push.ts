@@ -1,10 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import webpush from 'web-push'
 
+import { getVapidKeys } from './push-keys'
+
 /**
  * Web Push to the team's phones and browsers (Guardify Inbox installed
- * as an app). Needs NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and
- * VAPID_SUBJECT; without them every call is a silent no-op.
+ * as an app). Keys come from getVapidKeys(); without them every call
+ * is a silent no-op.
  */
 export interface PushPayload {
   title: string
@@ -15,20 +17,21 @@ export interface PushPayload {
   tag?: string
 }
 
-let configured: boolean | null = null
-export function pushConfigured(): boolean {
-  if (configured != null) return configured
-  const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
-  const priv = process.env.VAPID_PRIVATE_KEY
-  if (!pub || !priv) return (configured = false)
-  try {
-    webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:cedric.kohof@guardify.cloud', pub, priv)
-    configured = true
-  } catch (err) {
-    console.error('[push] bad VAPID keys:', err instanceof Error ? err.message : err)
-    configured = false
+let configuredFor: string | null = null
+/** Loads the VAPID keys and configures web-push. False when push can't be used. */
+export async function pushConfigured(db: SupabaseClient): Promise<boolean> {
+  const keys = await getVapidKeys(db)
+  if (!keys) return false
+  if (configuredFor !== keys.publicKey) {
+    try {
+      webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:cedric.kohof@guardify.cloud', keys.publicKey, keys.privateKey)
+      configuredFor = keys.publicKey
+    } catch (err) {
+      console.error('[push] bad VAPID keys:', err instanceof Error ? err.message : err)
+      return false
+    }
   }
-  return configured
+  return true
 }
 
 /** Trims text for a notification body. */
@@ -46,7 +49,7 @@ export async function sendPush(
   db: SupabaseClient,
   args: { accountId: string; userIds?: string[]; payload: PushPayload },
 ): Promise<number> {
-  if (!pushConfigured()) return 0
+  if (!(await pushConfigured(db))) return 0
   try {
     let q = db.from('push_subscriptions').select('id, endpoint, p256dh, auth').eq('account_id', args.accountId)
     if (args.userIds?.length) q = q.in('user_id', args.userIds)

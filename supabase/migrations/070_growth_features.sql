@@ -11,6 +11,7 @@
 --   order_submissions   answers from the WhatsApp order form (Meta Flow)
 --   push_subscriptions  phones/browsers that receive push notifications
 --   shopify_events      Shopify webhook ids already handled (dedupe)
+--   push_keys           the app's own Web Push signing keys (server only)
 --   conversations.snoozed_until, conversations.csat_requested_at
 
 -- ---------------------------------------------------------------
@@ -174,6 +175,20 @@ CREATE TABLE IF NOT EXISTS shopify_events (
 );
 ALTER TABLE shopify_events ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON shopify_events FROM anon, authenticated;
+
+-- ---------------------------------------------------------------
+-- 7b. Web Push signing keys (server only). The app creates them once,
+--     the private key encrypted with ENCRYPTION_KEY, so no server
+--     environment variables have to change. No client access at all.
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS push_keys (
+  id               SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  public_key       TEXT NOT NULL,
+  private_key_enc  TEXT NOT NULL,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE push_keys ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON push_keys FROM anon, authenticated;
 
 -- ---------------------------------------------------------------
 -- 8. Keep the "join a team" safety check complete.
