@@ -357,6 +357,27 @@
         "hoursOnly": "{value} h",
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
+      },
+      "costs": {
+        "title": "Custos do WhatsApp",
+        "description": "O que a Meta cobrou pelas suas mensagens neste período",
+        "metaBilling": "Faturamento da Meta",
+        "unavailable": "A Meta não retornou dados de custo agora. Tente novamente em alguns minutos.",
+        "messages": "{paid} pagas · {free} gratuitas",
+        "perMessage": "Média de {price} por mensagem paga",
+        "nothingYet": "Nenhuma mensagem cobrada neste período.",
+        "categoryVolume": "{paid} pagas · {free} gratuitas",
+        "perDay": "Custo por dia",
+        "footnote": "Dados de faturamento da Meta, na moeda da sua conta do WhatsApp. A Meta atualiza a cada poucas horas; a fatura da Meta é a definitiva.",
+        "category": {
+          "MARKETING": "Marketing",
+          "MARKETING_LITE": "Marketing (Lite)",
+          "UTILITY": "Utilidade",
+          "AUTHENTICATION": "Autenticação",
+          "AUTHENTICATION_INTERNATIONAL": "Autenticação (internacional)",
+          "SERVICE": "Respostas de atendimento",
+          "REFERRAL_CONVERSION": "Indicações de anúncios"
+        }
       }
     }
   },
@@ -1156,7 +1177,10 @@
         "estimatedReach": "Alcance estimado",
         "language": "Idioma",
         "confirmTitle": "Confirmar disparo",
-        "confirmDesc": "Você está prestes a enviar este disparo para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} usando o modelo <b>{template}</b>. Esta ação não pode ser desfeita."
+        "confirmDesc": "Você está prestes a enviar este disparo para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} usando o modelo <b>{template}</b>. Esta ação não pode ser desfeita.",
+        "estimatedCost": "Custo estimado: cerca de {cost}",
+        "costBasisActual": "{count} destinatários × {rate} por mensagem de {category}, com base no que a Meta cobrou recentemente",
+        "costBasisPublished": "{count} destinatários × {rate} por mensagem de {category}, tarifa publicada da Meta para o Líbano (Resto do Oriente Médio)"
       }
     },
     "sending": {

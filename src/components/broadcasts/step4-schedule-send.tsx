@@ -16,7 +16,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { ArrowLeft, Send, Loader2, Users, Save } from 'lucide-react';
+import { ArrowLeft, Send, Loader2, Users, Save, Receipt } from 'lucide-react';
+import { formatMoney, useWhatsAppCosts } from '@/hooks/use-whatsapp-costs';
+import { estimateTemplateCost } from '@/lib/whatsapp/pricing';
 import { useLocale, useTranslations } from 'next-intl';
 
 interface Step4Props {
@@ -47,6 +49,11 @@ export function Step4ScheduleSend({
   const [showConfirm, setShowConfirm] = useState(false);
   const [estimatedReach, setEstimatedReach] = useState<number>(0);
   const [loadingReach, setLoadingReach] = useState(true);
+  const costs = useWhatsAppCosts(30);
+  const estimate =
+    costs.status === 'ok' && !loadingReach
+      ? estimateTemplateCost(estimatedReach, template.category, costs.data.rates)
+      : null;
 
   useEffect(() => {
     async function calculateReach() {
@@ -131,6 +138,23 @@ export function Step4ScheduleSend({
             <p className="text-foreground">{template.language ?? 'en_US'}</p>
           </div>
         </div>
+        {estimate && costs.status === 'ok' ? (
+          <div className="gi-fade-in flex items-start gap-3 rounded-lg bg-primary-soft px-3 py-2.5">
+            <Receipt className="mt-0.5 size-4 shrink-0 text-primary" />
+            <div className="min-w-0 text-sm">
+              <p className="font-semibold text-foreground">
+                {t('scheduleSend.estimatedCost', { cost: formatMoney(estimate.cost, costs.data.currency, locale) })}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t(estimate.rate.source === 'actual' ? 'scheduleSend.costBasisActual' : 'scheduleSend.costBasisPublished', {
+                  count: estimatedReach.toLocaleString(locale),
+                  rate: formatMoney(estimate.rate.rate, costs.data.currency, locale),
+                  category: template.category,
+                })}
+              </p>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {/* Processing overlay */}

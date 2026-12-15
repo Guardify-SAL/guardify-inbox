@@ -357,6 +357,27 @@
         "hoursOnly": "{value} h",
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
+      },
+      "costs": {
+        "title": "WhatsApp costs",
+        "description": "What Meta charged for your messages in this period",
+        "metaBilling": "Meta billing",
+        "unavailable": "Meta didn't return cost data right now. Try again in a few minutes.",
+        "messages": "{paid} paid · {free} free messages",
+        "perMessage": "Average {price} per paid message",
+        "nothingYet": "No messages billed in this period.",
+        "categoryVolume": "{paid} paid · {free} free",
+        "perDay": "Cost per day",
+        "footnote": "From Meta's billing data, in your WhatsApp account's currency. Meta updates it every few hours; your Meta invoice is final.",
+        "category": {
+          "MARKETING": "Marketing",
+          "MARKETING_LITE": "Marketing (Lite)",
+          "UTILITY": "Utility",
+          "AUTHENTICATION": "Authentication",
+          "AUTHENTICATION_INTERNATIONAL": "Authentication (international)",
+          "SERVICE": "Service replies",
+          "REFERRAL_CONVERSION": "Ad referrals"
+        }
       }
     }
   },
@@ -1156,7 +1177,10 @@
         "estimatedReach": "Estimated Reach",
         "language": "Language",
         "confirmTitle": "Confirm Broadcast",
-        "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone."
+        "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone.",
+        "estimatedCost": "Estimated cost: about {cost}",
+        "costBasisActual": "{count} recipients × {rate} per {category} message, based on what Meta charged you recently",
+        "costBasisPublished": "{count} recipients × {rate} per {category} message, Meta's published rate for Lebanon (Rest of Middle East)"
       }
     },
     "sending": {

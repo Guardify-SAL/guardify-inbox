@@ -1224,3 +1224,40 @@ export async function downloadMedia(
   const buffer = Buffer.from(await response.arrayBuffer())
   return { buffer, contentType }
 }
+
+// ============================================================
+// Pricing analytics (what Meta billed, per category and day)
+// ============================================================
+
+export interface PricingAnalyticsResult {
+  /** The WABA's billing currency (ISO code), e.g. "USD". */
+  currency: string | null
+  /** Raw Graph response; parse with readPricingPoints(). */
+  body: unknown
+}
+
+/**
+ * GET /{WABA_ID}?fields=currency,pricing_analytics.start().end()...
+ * Daily volume and cost broken down by pricing category and type
+ * (REGULAR = billed, FREE_* = free). Read-only.
+ */
+export async function getPricingAnalytics(args: {
+  wabaId: string
+  accessToken: string
+  start: number
+  end: number
+}): Promise<PricingAnalyticsResult> {
+  const { wabaId, accessToken, start, end } = args
+  const fields =
+    `currency,pricing_analytics.start(${Math.floor(start)}).end(${Math.floor(end)})` +
+    `.granularity(DAILY).dimensions(["PRICING_CATEGORY","PRICING_TYPE"])`
+  const response = await fetch(
+    `${META_API_BASE}/${encodeURIComponent(wabaId)}?fields=${encodeURIComponent(fields)}`,
+    { headers: { Authorization: `Bearer ${accessToken}` } },
+  )
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  const body = (await response.json()) as { currency?: unknown }
+  return { currency: typeof body.currency === 'string' ? body.currency : null, body }
+}

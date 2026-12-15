@@ -357,6 +357,27 @@
         "hoursOnly": "{value}시간",
         "days": "{value}일 {remainder}시간",
         "daysOnly": "{value}일"
+      },
+      "costs": {
+        "title": "WhatsApp 비용",
+        "description": "이 기간에 Meta가 메시지에 청구한 금액",
+        "metaBilling": "Meta 결제",
+        "unavailable": "지금은 Meta에서 비용 데이터를 받지 못했습니다. 몇 분 후 다시 시도하세요.",
+        "messages": "유료 {paid}건 · 무료 {free}건",
+        "perMessage": "유료 메시지당 평균 {price}",
+        "nothingYet": "이 기간에 청구된 메시지가 없습니다.",
+        "categoryVolume": "유료 {paid} · 무료 {free}",
+        "perDay": "일별 비용",
+        "footnote": "WhatsApp 계정 통화 기준 Meta 결제 데이터입니다. 몇 시간마다 업데이트되며 최종 금액은 Meta 청구서를 따릅니다.",
+        "category": {
+          "MARKETING": "마케팅",
+          "MARKETING_LITE": "마케팅 (Lite)",
+          "UTILITY": "유틸리티",
+          "AUTHENTICATION": "인증",
+          "AUTHENTICATION_INTERNATIONAL": "인증 (국제)",
+          "SERVICE": "서비스 답장",
+          "REFERRAL_CONVERSION": "광고 유입"
+        }
       }
     }
   },
@@ -1156,7 +1177,10 @@
         "estimatedReach": "예상 도달 수",
         "language": "언어",
         "confirmTitle": "브로드캐스트 확인",
-        "confirmDesc": "<b>{template}</b> 템플릿으로 연락처 <b>{count, number}</b>명에게 이 브로드캐스트를 보내려고 합니다. 이 작업은 되돌릴 수 없습니다."
+        "confirmDesc": "<b>{template}</b> 템플릿으로 연락처 <b>{count, number}</b>명에게 이 브로드캐스트를 보내려고 합니다. 이 작업은 되돌릴 수 없습니다.",
+        "estimatedCost": "예상 비용: 약 {cost}",
+        "costBasisActual": "수신자 {count}명 × {category} 메시지당 {rate}, 최근 Meta 청구 기준",
+        "costBasisPublished": "수신자 {count}명 × {category} 메시지당 {rate}, 레바논(기타 중동) Meta 공시 요금"
       }
     },
     "sending": {
