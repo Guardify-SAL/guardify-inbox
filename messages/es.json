@@ -41,10 +41,26 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configuración",
-    "menuSignOut": "Cerrar sesión"
+    "menuSignOut": "Cerrar sesión",
+    "overview": "Resumen",
+    "templates": "Plantillas",
+    "groupConversations": "Conversaciones",
+    "groupGrow": "Crecer",
+    "groupAutomate": "Automatizar",
+    "whatsappLine": "Línea de WhatsApp",
+    "whatsappChecking": "Comprobando conexión…",
+    "whatsappConnected": "Conectado · Calidad {quality}",
+    "whatsappDisconnected": "No conectado",
+    "whatsappUnavailable": "Estado no disponible",
+    "quality": {
+      "GREEN": "alta",
+      "YELLOW": "media",
+      "RED": "baja",
+      "UNKNOWN": "desconocida"
+    }
   },
   "Header": {
-    "dashboard": "Panel",
+    "dashboard": "Resumen",
     "inbox": "Bandeja de entrada",
     "notifications": "Notificaciones",
     "contacts": "Contactos",
@@ -58,7 +74,23 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configuración",
-    "menuSignOut": "Cerrar sesión"
+    "menuSignOut": "Cerrar sesión",
+    "flows": "Flujos",
+    "aiAgents": "Agentes de IA",
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar páginas y contactos…",
+    "sub": {
+      "dashboard": "Cómo van Tapmetic y Guardify",
+      "inbox": "Todas las conversaciones de WhatsApp en un solo lugar",
+      "notifications": "Menciones, asignaciones y alertas",
+      "contacts": "Todas las personas que escribieron a Tapmetic o Guardify",
+      "pipelines": "Arrastra los negocios entre etapas",
+      "broadcasts": "Mensajes masivos con plantillas aprobadas",
+      "automations": "Flujos que reaccionan a etiquetas, mensajes y palabras clave",
+      "flows": "Menús interactivos y conversaciones guiadas",
+      "aiAgents": "IA que redacta y responde por tu equipo",
+      "settings": "Tu cuenta y tu espacio de trabajo"
+    }
   },
   "ModeToggle": {
     "switchMode": "Cambiar al modo {mode}"
@@ -3036,5 +3068,17 @@
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
     }
+  },
+  "CommandPalette": {
+    "title": "Buscar",
+    "placeholder": "Ir a una página o buscar un contacto…",
+    "pages": "Páginas",
+    "contacts": "Contactos",
+    "noResults": "No se encontró nada",
+    "openChat": "Abrir chat"
+  },
+  "AuthLayout": {
+    "headline": "Todas las conversaciones de Tapmetic y Guardify, en un solo lugar.",
+    "subline": "Bandeja compartida de WhatsApp, embudos, menús y automatizaciones para todo el equipo."
   }
 }

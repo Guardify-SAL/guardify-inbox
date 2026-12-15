@@ -8,6 +8,8 @@ import {
   normalizeConversations,
 } from "@/lib/inbox/conversations";
 import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
+import { brandOf } from "@/lib/brand";
+import { BrandChip, brandAvatarClass } from "@/components/brand/brand-chip";
 import { cn } from "@/lib/utils";
 import type { Conversation, ConversationStatus, Tag } from "@/types";
 import { Search, ChevronDown, X, SquarePen } from "lucide-react";
@@ -432,7 +434,7 @@ export function ConversationList({
             <p className="text-sm text-muted-foreground">{t("noConversations")}</p>
           </div>
         ) : (
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-0.5 p-2">
             {filtered.map((conv) => (
               <ConversationItem
                 key={conv.id}
@@ -465,7 +467,6 @@ function ConversationItem({
   const dateLocale = getDateLocale(useLocale());
   const contact = conversation.contact;
   const displayName = contact?.name || contact?.phone || t("unknown");
-  const initials = displayName.charAt(0).toUpperCase();
 
   const handleClick = useCallback(() => {
     onSelect(conversation);
@@ -478,54 +479,56 @@ function ConversationItem({
       })
     : "";
 
+  const brand = brandOf(contact?.tags);
+  const words = displayName.split(/\s+/).filter(Boolean);
+  const avatarText = (words.length > 1 ? words[0][0] + words[1][0] : displayName.slice(0, 2)).toUpperCase();
+  const unread = conversation.unread_count > 0;
+
   return (
     <button
       onClick={handleClick}
       className={cn(
-        "flex w-full items-start gap-3 px-3 py-3 text-left transition-colors hover:bg-muted/50",
-        isActive && "border-l-2 border-primary bg-muted/70"
+        "group/conv flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-muted/70 active:scale-[0.99]",
+        isActive && "bg-primary-soft hover:bg-primary-soft",
       )}
     >
-      {/* Avatar */}
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
+      <div
+        className={cn(
+          "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold transition-transform duration-150 group-hover/conv:scale-105",
+          brandAvatarClass(brand),
+        )}
+      >
         {contact?.avatar_url ? (
-          <img
-            src={contact.avatar_url}
-            alt={displayName}
-            className="h-10 w-10 rounded-full object-cover"
-          />
+          <img src={contact.avatar_url} alt={displayName} className="h-10 w-10 rounded-full object-cover" />
         ) : (
-          initials
+          avatarText
         )}
       </div>
 
-      {/* Content */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm font-medium text-foreground">
+          <span className={cn("truncate text-sm text-foreground", unread ? "font-bold" : "font-semibold")}>
             {displayName}
           </span>
-          <span className="shrink-0 text-[10px] text-muted-foreground">{timeAgo}</span>
+          <span className="shrink-0 text-[11px] text-muted-foreground">{timeAgo}</span>
         </div>
         <div className="mt-0.5 flex items-center justify-between gap-2">
-          <p className="truncate text-xs text-muted-foreground">
+          <p className={cn("truncate text-[12.5px]", unread ? "font-medium text-foreground" : "text-muted-foreground")}>
             {conversation.last_message_text || t("noMessagesYet")}
           </p>
           <div className="flex shrink-0 items-center gap-1.5">
-            {conversation.unread_count > 0 && (
-              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+            {unread && (
+              <span
+                key={conversation.unread_count}
+                className="gi-pop flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1.5 text-[10.5px] font-bold text-primary-foreground"
+              >
                 {conversation.unread_count}
               </span>
             )}
-            <span
-              className={cn(
-                "h-2 w-2 rounded-full",
-                STATUS_COLORS[conversation.status]
-              )}
-              title={conversation.status}
-            />
+            <span className={cn("h-2 w-2 rounded-full", STATUS_COLORS[conversation.status])} title={conversation.status} />
           </div>
         </div>
+        {brand ? <BrandChip brand={brand} className="mt-1.5" /> : null}
       </div>
     </button>
   );

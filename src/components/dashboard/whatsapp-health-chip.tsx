@@ -1,10 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 
-import type { PhoneHealth } from '@/lib/whatsapp/phone-health'
+import { useWhatsAppHealth } from '@/hooks/use-whatsapp-health'
 import { cn } from '@/lib/utils'
 
 const DOT_CLASS = {
@@ -17,20 +16,7 @@ const DOT_CLASS = {
 export function WhatsAppHealthChip() {
   const t = useTranslations('Dashboard.overview.health')
   const format = useFormatter()
-  const [health, setHealth] = useState<PhoneHealth | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    fetch('/api/whatsapp/health')
-      .then((res) => (res.ok ? (res.json() as Promise<PhoneHealth>) : null))
-      .then((body) => {
-        if (!cancelled && body) setHealth(body)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const health = useWhatsAppHealth()
 
   if (!health) return null
 

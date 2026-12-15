@@ -93,6 +93,7 @@ const renderShape = (
   return (
     <rect
       x={x}
+      rx={Math.min(4, width / 2, height / 2)}
       y={y}
       width={width}
       height={height}
@@ -869,7 +870,9 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
                 type="linear"
                 dataKey={category}
                 stackId={stacked ? "stack" : undefined}
-                isAnimationActive={false}
+                isAnimationActive
+                animationDuration={700}
+                animationEasing="ease-out"
                 fill=""
                 shape={(props: any) =>
                   renderShape(props, activeBar, activeLegend, layout)

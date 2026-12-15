@@ -42,10 +42,10 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
         e.stopPropagation();
         onEdit(deal);
       }}
-      className={`group relative w-full cursor-pointer rounded-xl border border-border/50 bg-muted/70 pl-4 pr-3 py-3 text-left shadow-sm transition-all ${
+      className={`group relative w-full cursor-pointer rounded-xl border border-border bg-card pl-4 pr-3 py-3 text-left shadow-card transition-all duration-150 ${
         isOverlay
-          ? "shadow-xl"
-          : "hover:-translate-y-0.5 hover:border-border hover:bg-muted hover:shadow-lg"
+          ? "rotate-2 scale-[1.03] shadow-lift ring-2 ring-primary/30"
+          : "hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift"
       }`}
     >
       {/* 4px left accent bar using stage color */}

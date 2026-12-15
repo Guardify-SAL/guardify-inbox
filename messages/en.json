@@ -41,10 +41,26 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Profile",
     "menuSettings": "Settings",
-    "menuSignOut": "Sign out"
+    "menuSignOut": "Sign out",
+    "overview": "Overview",
+    "templates": "Templates",
+    "groupConversations": "Conversations",
+    "groupGrow": "Grow",
+    "groupAutomate": "Automate",
+    "whatsappLine": "WhatsApp line",
+    "whatsappChecking": "Checking connection…",
+    "whatsappConnected": "Connected · Quality {quality}",
+    "whatsappDisconnected": "Not connected",
+    "whatsappUnavailable": "Status unavailable",
+    "quality": {
+      "GREEN": "high",
+      "YELLOW": "medium",
+      "RED": "low",
+      "UNKNOWN": "unknown"
+    }
   },
   "Header": {
-    "dashboard": "Dashboard",
+    "dashboard": "Overview",
     "inbox": "Inbox",
     "notifications": "Notifications",
     "contacts": "Contacts",
@@ -58,7 +74,23 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Profile",
     "menuSettings": "Settings",
-    "menuSignOut": "Sign out"
+    "menuSignOut": "Sign out",
+    "flows": "Flows",
+    "aiAgents": "AI Agents",
+    "search": "Search",
+    "searchPlaceholder": "Search pages and contacts…",
+    "sub": {
+      "dashboard": "How Tapmetic and Guardify are doing",
+      "inbox": "Every WhatsApp conversation, in one place",
+      "notifications": "Mentions, assignments and alerts",
+      "contacts": "Everyone who has messaged Tapmetic or Guardify",
+      "pipelines": "Drag deals between stages",
+      "broadcasts": "Bulk messages with approved templates",
+      "automations": "Workflows that react to tags, messages and keywords",
+      "flows": "Interactive WhatsApp menus and guided conversations",
+      "aiAgents": "AI that drafts and answers for your team",
+      "settings": "Your account and workspace"
+    }
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -3036,5 +3068,17 @@
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
     }
+  },
+  "CommandPalette": {
+    "title": "Search",
+    "placeholder": "Go to a page or find a contact…",
+    "pages": "Pages",
+    "contacts": "Contacts",
+    "noResults": "Nothing found",
+    "openChat": "Open chat"
+  },
+  "AuthLayout": {
+    "headline": "Every Tapmetic and Guardify conversation, in one place.",
+    "subline": "Shared WhatsApp inbox, pipelines, menus and automations for the whole team."
   }
 }

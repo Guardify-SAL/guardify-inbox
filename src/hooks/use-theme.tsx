@@ -96,7 +96,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const setMode = useCallback((next: Mode) => {
     setModeState(next);
     if (typeof document !== "undefined") {
-      document.documentElement.dataset.mode = next;
+      // Crossfade light <-> dark (see .gi-theme-switching in globals.css).
+      const root = document.documentElement;
+      root.classList.add("gi-theme-switching");
+      root.dataset.mode = next;
+      window.setTimeout(() => root.classList.remove("gi-theme-switching"), 260);
     }
     try {
       localStorage.setItem(MODE_STORAGE_KEY, next);

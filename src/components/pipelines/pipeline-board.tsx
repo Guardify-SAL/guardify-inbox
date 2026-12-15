@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatedValue } from "@/components/ui/animated-value";
 import { useMemo, useState } from "react";
 import {
   DndContext,
@@ -103,7 +104,7 @@ export function PipelineBoard({
           natural layout. The board can still overflow horizontally on
           lg+ once a pipeline has many stages (columns keep a 260px
           min-width), so a thin scrollbar stays visible on desktop. */}
-      <div className="pipeline-scroll flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4 lg:snap-none">
+      <div className="gi-stagger pipeline-scroll flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4 lg:snap-none">
         {sortedStages.map((stage) => {
           const stageDeals = dealsByStage.get(stage.id) ?? [];
           const totalValue = stageDeals.reduce(
@@ -226,14 +227,14 @@ function StageColumn({
         </span>
       </div>
       <p className="text-xs text-muted-foreground">
-        {formatCurrency(totalValue, currency)}
+        <AnimatedValue>{formatCurrency(totalValue, currency)}</AnimatedValue>
       </p>
 
       <div
         ref={setNodeRef}
         className={`mt-3 flex flex-1 flex-col gap-2 rounded-lg transition-all ${
           isOver
-            ? "bg-primary/5 outline outline-2 outline-dashed outline-primary outline-offset-2"
+            ? "scale-[1.01] bg-primary-soft outline outline-2 outline-dashed outline-primary outline-offset-2"
             : ""
         }`}
       >

@@ -49,7 +49,7 @@ function RateCell({
       </span>
       <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
         <div
-          className={`h-1.5 rounded-full ${color}`}
+          className={`gi-grow-x h-1.5 rounded-full ${color}`}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -200,7 +200,7 @@ export default function BroadcastsPage() {
       </div>
 
       {broadcasts.length === 0 ? (
-        <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-border bg-card">
+        <div className="gi-fade-in flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card">
           <Radio className="mb-3 h-10 w-10 text-muted-foreground" />
           <p className="text-sm font-medium text-foreground">{t('noBroadcastsYet')}</p>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -217,7 +217,7 @@ export default function BroadcastsPage() {
           </GatedButton>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
           <Table>
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
@@ -232,7 +232,7 @@ export default function BroadcastsPage() {
                 <TableHead className="hidden text-muted-foreground sm:table-cell">{t('table.date')}</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody className="gi-stagger">
               {broadcasts.map((broadcast) => {
                 const status = getBroadcastStatus(broadcast.status);
                 return (

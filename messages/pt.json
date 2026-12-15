@@ -41,10 +41,26 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
-    "menuSignOut": "Sair"
+    "menuSignOut": "Sair",
+    "overview": "Visão geral",
+    "templates": "Modelos",
+    "groupConversations": "Conversas",
+    "groupGrow": "Crescer",
+    "groupAutomate": "Automatizar",
+    "whatsappLine": "Linha do WhatsApp",
+    "whatsappChecking": "Verificando conexão…",
+    "whatsappConnected": "Conectado · Qualidade {quality}",
+    "whatsappDisconnected": "Não conectado",
+    "whatsappUnavailable": "Status indisponível",
+    "quality": {
+      "GREEN": "alta",
+      "YELLOW": "média",
+      "RED": "baixa",
+      "UNKNOWN": "desconhecida"
+    }
   },
   "Header": {
-    "dashboard": "Painel",
+    "dashboard": "Visão geral",
     "inbox": "Caixa de entrada",
     "notifications": "Notificações",
     "contacts": "Contatos",
@@ -58,7 +74,23 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
-    "menuSignOut": "Sair"
+    "menuSignOut": "Sair",
+    "flows": "Fluxos",
+    "aiAgents": "Agentes de IA",
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar páginas e contatos…",
+    "sub": {
+      "dashboard": "Como estão a Tapmetic e a Guardify",
+      "inbox": "Todas as conversas do WhatsApp em um só lugar",
+      "notifications": "Menções, atribuições e alertas",
+      "contacts": "Todos que enviaram mensagem à Tapmetic ou à Guardify",
+      "pipelines": "Arraste negócios entre etapas",
+      "broadcasts": "Mensagens em massa com modelos aprovados",
+      "automations": "Fluxos que reagem a etiquetas, mensagens e palavras-chave",
+      "flows": "Menus interativos e conversas guiadas",
+      "aiAgents": "IA que redige e responde pela sua equipe",
+      "settings": "Sua conta e seu espaço de trabalho"
+    }
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -3036,5 +3068,17 @@
       "metaApiStatus": "Erro da API da Meta: {status}",
       "syncFailed": "Falha ao sincronizar os modelos"
     }
+  },
+  "CommandPalette": {
+    "title": "Buscar",
+    "placeholder": "Ir para uma página ou encontrar um contato…",
+    "pages": "Páginas",
+    "contacts": "Contatos",
+    "noResults": "Nada encontrado",
+    "openChat": "Abrir conversa"
+  },
+  "AuthLayout": {
+    "headline": "Todas as conversas da Tapmetic e da Guardify, em um só lugar.",
+    "subline": "Caixa de entrada compartilhada do WhatsApp, funis, menus e automações para toda a equipe."
   }
 }

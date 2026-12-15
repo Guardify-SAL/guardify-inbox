@@ -17,10 +17,12 @@ export function Sparkline({ values }: { values: (number | null)[] }) {
               stroke="var(--primary)"
               strokeWidth={2}
               fill="var(--primary)"
-              fillOpacity={0.12}
+              fillOpacity={0.14}
               connectNulls
               dot={false}
-              isAnimationActive={false}
+              isAnimationActive
+              animationDuration={900}
+              animationEasing="ease-out"
             />
           </AreaChart>
         </ResponsiveContainer>

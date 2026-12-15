@@ -48,6 +48,12 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-2: var(--primary-soft-2);
+  --color-primary-text: var(--primary-text, var(--primary));
+  --color-brand-tapmetic: var(--brand-tapmetic);
+  --color-brand-tapmetic-soft: var(--brand-tapmetic-soft);
+  --color-brand-tapmetic-fg: var(--brand-tapmetic-fg);
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
   --color-status-good: var(--status-good);
   --color-status-warning: var(--status-warning);
   --color-status-serious: var(--status-serious);
@@ -90,87 +96,107 @@
 
 /* ---- MODE: neutral surfaces ---- */
 
+/* Guardify Inbox redesign v1 (Figma "Redesign v1"): light is the
+ * default, dark mirrors it. Tapmetic teal rides on --chart-2 /
+ * --brand-tapmetic so both brands read differently everywhere. */
 :root,
-html[data-mode="dark"] {
-  --background: oklch(0.13 0.01 260);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.18 0.01 260);
-  --card-2: oklch(0.205 0.01 260);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.18 0.01 260);
-  --popover-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.22 0.01 260);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.22 0.01 260);
-  --muted-foreground: oklch(0.65 0.01 260);
-  --accent: oklch(0.22 0.01 260);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.28 0.01 260);
-  --input: oklch(0.28 0.01 260);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.16 0.01 260);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.22 0.01 260);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.28 0.01 260);
-  --status-good: #0ca30c;
-  --status-warning: #fab219;
-  --status-serious: #ec835a;
-  --status-critical: #e05252;
+html[data-mode="light"] {
+  --background: #f7f7fb;
+  --foreground: #17142a;
+  --card: #ffffff;
+  --card-2: #fbfaff;
+  --card-foreground: #17142a;
+  --popover: #ffffff;
+  --popover-foreground: #17142a;
+  --secondary: #f2f1f7;
+  --secondary-foreground: #17142a;
+  --muted: #f2f1f7;
+  --muted-foreground: #6b6880;
+  --accent: #f2f1f7;
+  --accent-foreground: #17142a;
+  --destructive: #dc2626;
+  --border: #e8e6f0;
+  --input: #e8e6f0;
+  --chart-2: #2a9fa4;
+  --chart-3: #f59e0b;
+  --chart-4: #3b82f6;
+  --chart-5: #c9c6d6;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #3d3a52;
+  --sidebar-accent: #f2f1f7;
+  --sidebar-accent-foreground: #17142a;
+  --sidebar-border: #e8e6f0;
+  --status-good: #16a34a;
+  --status-warning: #b45309;
+  --status-serious: #c2532a;
+  --status-critical: #dc2626;
+  --brand-tapmetic: #2a9fa4;
+  --brand-tapmetic-soft: #e3f5f5;
+  --brand-tapmetic-fg: #1f7f83;
+  --shadow-card: 0 1px 2px rgb(23 20 42 / 0.04), 0 2px 8px rgb(23 20 42 / 0.04);
+  --shadow-lift: 0 6px 20px rgb(23 20 42 / 0.08), 0 2px 6px rgb(23 20 42 / 0.05);
 }
 
-html[data-mode="light"] {
-  --background: oklch(0.99 0.002 260);
-  --foreground: oklch(0.21 0.01 260);
-  --card: oklch(1 0 0);
-  --card-2: oklch(0.985 0.002 260);
-  --card-foreground: oklch(0.21 0.01 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.01 260);
-  --secondary: oklch(0.967 0.003 260);
-  --secondary-foreground: oklch(0.25 0.01 260);
-  --muted: oklch(0.967 0.003 260);
-  --muted-foreground: oklch(0.52 0.015 260);
-  --accent: oklch(0.96 0.004 260);
-  --accent-foreground: oklch(0.25 0.01 260);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0.004 260);
-  --input: oklch(0.922 0.004 260);
-  --chart-2: oklch(0.6 0.1 260);
-  --chart-3: oklch(0.7 0.06 260);
-  --chart-4: oklch(0.8 0.04 260);
-  --chart-5: oklch(0.87 0.03 260);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0.002 260);
-  --sidebar-foreground: oklch(0.21 0.01 260);
-  --sidebar-accent: oklch(0.96 0.004 260);
-  --sidebar-accent-foreground: oklch(0.25 0.01 260);
-  --sidebar-border: oklch(0.922 0.004 260);
-  --status-good: #0b7f0b;
-  --status-warning: #946100;
-  --status-serious: #c2532a;
-  --status-critical: #c43232;
+html[data-mode="dark"] {
+  --background: #0b0912;
+  --foreground: #f3f1fa;
+  --card: #14111d;
+  --card-2: #181424;
+  --card-foreground: #f3f1fa;
+  --popover: #181424;
+  --popover-foreground: #f3f1fa;
+  --secondary: #211c2e;
+  --secondary-foreground: #f3f1fa;
+  --muted: #211c2e;
+  --muted-foreground: #a19db6;
+  --accent: #211c2e;
+  --accent-foreground: #f3f1fa;
+  --destructive: #f87171;
+  --border: #2a2538;
+  --input: #2a2538;
+  --chart-2: #2fb3b8;
+  --chart-3: #fbbf24;
+  --chart-4: #7aa2ff;
+  --chart-5: #4a4560;
+  --radius: 0.75rem;
+  --sidebar: #14111d;
+  --sidebar-foreground: #d4d0e3;
+  --sidebar-accent: #211c2e;
+  --sidebar-accent-foreground: #f3f1fa;
+  --sidebar-border: #2a2538;
+  --status-good: #4ade80;
+  --status-warning: #fbbf24;
+  --status-serious: #fb923c;
+  --status-critical: #f87171;
+  --brand-tapmetic: #2fb3b8;
+  --brand-tapmetic-soft: #10302f;
+  --brand-tapmetic-fg: #6fd6d9;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-lift: 0 8px 24px rgb(0 0 0 / 0.45);
 }
 
 /* ---- ACCENT: primary color ---- */
 
 :root,
 html[data-theme="violet"] {
-  --primary: oklch(0.526 0.247 293);
-  --primary-foreground: oklch(0.985 0 0);
-  --primary-hover: oklch(0.6 0.22 293);
-  --primary-soft: oklch(0.526 0.247 293 / 0.12);
-  --primary-soft-2: oklch(0.526 0.247 293 / 0.2);
-  --ring: oklch(0.526 0.247 293);
-  --chart-1: oklch(0.526 0.247 293);
-  --sidebar-primary: oklch(0.526 0.247 293);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-ring: oklch(0.526 0.247 293);
+  --primary: #7c4deb;
+  --primary-foreground: #ffffff;
+  --primary-hover: #6a3bd9;
+  --primary-soft: rgb(124 77 235 / 0.11);
+  --primary-soft-2: rgb(124 77 235 / 0.2);
+  --primary-text: #6a3bd9;
+  --ring: #7c4deb;
+  --chart-1: #7c4deb;
+  --sidebar-primary: #7c4deb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-ring: #7c4deb;
+}
+
+html[data-mode="dark"][data-theme="violet"] {
+  --primary-soft: rgb(139 92 246 / 0.18);
+  --primary-soft-2: rgb(139 92 246 / 0.28);
+  --primary-text: #c2adff;
 }
 
 html[data-theme="emerald"] {
@@ -242,4 +268,98 @@ html[data-theme="rose"] {
   html {
     @apply font-sans;
   }
+}
+
+/* ============================================================
+ * MOTION — Redesign v1 motion spec (Figma "Motion spec").
+ * Everything here is switched off for prefers-reduced-motion.
+ * ============================================================ */
+
+@keyframes gi-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gi-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gi-pop {
+  from { opacity: 0; transform: scale(0.96) translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gi-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes gi-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes gi-shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes gi-typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+@keyframes gi-flash {
+  from { background-color: var(--primary-soft-2); }
+  to { background-color: transparent; }
+}
+
+.gi-route { animation: gi-fade-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Page entrance: every direct child of the page fades up, cascading. */
+.gi-page > * {
+  animation: gi-fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.gi-page > *:nth-child(2) { animation-delay: 40ms; }
+.gi-page > *:nth-child(3) { animation-delay: 80ms; }
+.gi-page > *:nth-child(4) { animation-delay: 120ms; }
+.gi-page > *:nth-child(5) { animation-delay: 160ms; }
+.gi-page > *:nth-child(n + 6) { animation-delay: 200ms; }
+
+/* Opt-in cascade for grids/lists: children of .gi-stagger. */
+.gi-stagger > * { animation: gi-fade-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.gi-stagger > *:nth-child(1) { animation-delay: 60ms; }
+.gi-stagger > *:nth-child(2) { animation-delay: 100ms; }
+.gi-stagger > *:nth-child(3) { animation-delay: 140ms; }
+.gi-stagger > *:nth-child(4) { animation-delay: 180ms; }
+.gi-stagger > *:nth-child(5) { animation-delay: 220ms; }
+.gi-stagger > *:nth-child(6) { animation-delay: 260ms; }
+.gi-stagger > *:nth-child(7) { animation-delay: 300ms; }
+.gi-stagger > *:nth-child(n + 8) { animation-delay: 340ms; }
+
+.gi-pop { animation: gi-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.gi-fade-in { animation: gi-fade-in 300ms ease-out both; }
+.gi-grow-y { transform-origin: bottom; animation: gi-grow-y 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.gi-grow-x { transform-origin: left; animation: gi-grow-x 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.gi-flash { animation: gi-flash 1.2s ease-out both; }
+
+/* Cards and rows lift on hover; buttons press. */
+.gi-lift {
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms ease-out;
+}
+.gi-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+.gi-press { transition: transform 120ms ease-out; }
+.gi-press:active { transform: scale(0.98); }
+
+.gi-skeleton {
+  background: linear-gradient(90deg, var(--muted) 0%, var(--card-2) 50%, var(--muted) 100%);
+  background-size: 200% 100%;
+  animation: gi-shimmer 1.2s linear infinite;
+}
+.gi-typing > span {
+  display: inline-block; width: 6px; height: 6px; border-radius: 9999px;
+  background: currentColor; animation: gi-typing 1s infinite;
+}
+.gi-typing > span:nth-child(2) { animation-delay: 150ms; }
+.gi-typing > span:nth-child(3) { animation-delay: 300ms; }
+
+/* Light <-> dark crossfade, no flash. */
+html.gi-theme-switching,
+html.gi-theme-switching * {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .gi-lift:hover { transform: none; }
 }

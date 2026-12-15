@@ -51,6 +51,8 @@ import {
   X,
 } from 'lucide-react';
 import { ContactForm } from '@/components/contacts/contact-form';
+import { brandOf } from '@/lib/brand';
+import { BrandChip, brandAvatarClass } from '@/components/brand/brand-chip';
 import { ContactDetailView } from '@/components/contacts/contact-detail-view';
 import { ImportModal } from '@/components/contacts/import-modal';
 import { CustomFieldsManager } from '@/components/contacts/custom-fields-manager';
@@ -586,7 +588,7 @@ export default function ContactsPage() {
               <TableHead className="text-muted-foreground w-12" />
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody className={loading ? undefined : 'gi-stagger'}>
             {loading ? (
               <TableRow className="border-border">
                 <TableCell colSpan={8} className="text-center py-12">
@@ -626,7 +628,7 @@ export default function ContactsPage() {
               contacts.map((contact) => (
                 <TableRow
                   key={contact.id}
-                  className="border-border hover:bg-muted/50 cursor-pointer"
+                  className="border-border hover:bg-card-2 cursor-pointer transition-colors"
                   onClick={() => openDetail(contact.id)}
                 >
                   <TableCell onClick={(e) => e.stopPropagation()}>
@@ -636,8 +638,22 @@ export default function ContactsPage() {
                       aria-label={t('selectContact', { name: contact.name || contact.phone })}
                     />
                   </TableCell>
-                  <TableCell className="text-foreground font-medium">
-                    {contact.name || <span className="text-muted-foreground italic">{t('unnamed')}</span>}
+                  <TableCell className="text-foreground font-semibold">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${brandAvatarClass(brandOf(contact.tags))}`}
+                      >
+                        {(contact.name || contact.phone).split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate">
+                          {contact.name || <span className="text-muted-foreground italic">{t('unnamed')}</span>}
+                        </span>
+                        {brandOf(contact.tags) ? (
+                          <BrandChip brand={brandOf(contact.tags)!} className="mt-0.5" />
+                        ) : null}
+                      </span>
+                    </div>
                   </TableCell>
                   <TableCell className="text-muted-foreground font-mono text-xs">
                     {contact.phone}

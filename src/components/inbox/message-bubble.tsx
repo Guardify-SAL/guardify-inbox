@@ -39,6 +39,7 @@ import {
   type TemplateMessageHeader,
 } from "@/lib/whatsapp/template-message-view";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 
 interface MessageBubbleProps {
   message: Message;
@@ -381,6 +382,9 @@ export function MessageBubble({
   onOpenMedia,
 }: MessageBubbleProps) {
   const t = useTranslations("Inbox.bubble");
+  // Only messages that arrive while the chat is open animate in; the
+  // history that loads with the thread stays still.
+  const [fresh] = useState(() => Date.now() - new Date(message.created_at).getTime() < 8000);
 
   const isAgent = message.sender_type === "agent" || message.sender_type === "bot";
   const time = format(new Date(message.created_at), "HH:mm");
@@ -397,10 +401,11 @@ export function MessageBubble({
     >
       <div
         className={cn(
-          "relative rounded-2xl px-3 py-2",
+          "relative rounded-2xl px-3.5 py-2.5",
+          fresh && "gi-pop",
           isAgent
-            ? "rounded-br-md bg-primary text-primary-foreground"
-            : "rounded-bl-md bg-muted text-foreground",
+            ? "origin-bottom-right rounded-br-md bg-primary text-primary-foreground shadow-sm shadow-primary/20"
+            : "origin-bottom-left rounded-bl-md bg-card text-foreground shadow-card ring-1 ring-border",
         )}
       >
         {reply && (

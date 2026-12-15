@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 
 import type { DashboardOverview } from '@/lib/dashboard/overview'
 import { minutesBetween } from '@/lib/dashboard/overview'
+import { AnimatedValue } from '@/components/ui/animated-value'
 import { cn } from '@/lib/utils'
 import { FailedMessagesDialog } from './failed-messages-dialog'
 import { Skeleton } from './skeleton'
@@ -22,7 +23,7 @@ const TONE_CLASS: Record<Tone, string> = {
 }
 
 const TILE_CLASS =
-  'group flex w-full items-center gap-3 rounded-xl bg-card px-4 py-3 text-left ring-1 ring-foreground/10 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+  'gi-lift group flex w-full items-center gap-3 rounded-2xl bg-card px-4 py-3.5 text-left shadow-card ring-1 ring-border hover:bg-card-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
 
 function TileBody({
   icon: Icon,
@@ -39,12 +40,12 @@ function TileBody({
 }) {
   return (
     <>
-      <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg', TONE_CLASS[tone])}>
+      <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-[10px]', TONE_CLASS[tone])}>
         <Icon className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
-          <span className="text-xl leading-none font-semibold text-foreground tabular-nums">{value}</span>
+          <span className="text-xl leading-none font-bold text-foreground tabular-nums"><AnimatedValue>{value}</AnimatedValue></span>
           <span className="truncate text-sm text-foreground/90">{label}</span>
         </span>
         <span className="mt-1 block truncate text-xs text-muted-foreground">{meta}</span>
@@ -81,7 +82,7 @@ export function AttentionRow({
   const oldest = a.oldestWaitingSince ? formatDuration(minutesBetween(a.oldestWaitingSince, now)) : null
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="gi-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Link href="/inbox?filter=waiting" className={TILE_CLASS}>
         <TileBody
           icon={MessageSquare}

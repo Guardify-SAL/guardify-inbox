@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import type { Change } from '@/lib/dashboard/overview'
 import { cn } from '@/lib/utils'
 import { Skeleton } from './skeleton'
+import { AnimatedValue } from '@/components/ui/animated-value'
 
 const TONE_CLASS = {
   good: 'bg-status-good/12 text-status-good',
@@ -30,7 +31,7 @@ export function DeltaBadge({ change }: { change: Change }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums',
+        'inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
         TONE_CLASS[change.tone],
       )}
     >
@@ -59,8 +60,8 @@ export function KpiTile({
   footer: ReactNode
 }) {
   return (
-    <Card size="sm" className="gap-2 px-4">
-      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+    <Card size="sm" className="gi-lift gap-2.5 px-[18px] py-[18px]">
+      <div className="flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground">
         <span className="truncate">{title}</span>
         <Tooltip>
           <TooltipTrigger
@@ -72,8 +73,8 @@ export function KpiTile({
           <TooltipContent>{info}</TooltipContent>
         </Tooltip>
       </div>
-      <p className="text-2xl leading-none font-semibold tracking-tight text-foreground tabular-nums">
-        {value}
+      <p className="text-[28px] leading-none font-bold tracking-tight text-foreground tabular-nums">
+        <AnimatedValue>{value}</AnimatedValue>
         {unit ? <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span> : null}
       </p>
       <div className="flex items-center justify-between gap-2">
@@ -105,7 +106,7 @@ export function TargetBar({ value, target }: { value: number | null; target: num
     <div className="pt-1.5" role="img" aria-label={t('target', { minutes: target })}>
       <div className="relative h-2 rounded-full bg-muted">
         <div
-          className={cn('absolute inset-y-0 left-0 rounded-full', onTarget ? 'bg-status-good' : 'bg-status-serious')}
+          className={cn('gi-grow-x absolute inset-y-0 left-0 rounded-full', onTarget ? 'bg-status-good' : 'bg-status-serious')}
           style={{ width: `${fill}%` }}
         />
         <div className="absolute -inset-y-1 left-1/2 w-0.5 rounded-full bg-foreground/70" />
