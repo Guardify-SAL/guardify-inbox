@@ -7,7 +7,7 @@ import {
   matchesContactFilters,
   normalizeConversations,
 } from "@/lib/inbox/conversations";
-import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
+import { applyInboxFilter, waitingMinutes, type InboxFilter } from "@/lib/inbox/inbox-filters";
 import { brandOf } from "@/lib/brand";
 import { BrandChip, brandAvatarClass } from "@/components/brand/brand-chip";
 import { cn } from "@/lib/utils";
@@ -73,11 +73,27 @@ export function ConversationList({
     { label: t("filterOpen"), value: "open" },
     { label: t("filterPending"), value: "pending" },
     { label: t("filterClosed"), value: "closed" },
+    { label: t("filterSnoozed"), value: "snoozed" },
   ], [t]);
 
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<InboxFilter>(initialFilter);
   const [now, setNow] = useState(() => Date.now());
+  const [replyTargetMin, setReplyTargetMin] = useState(15);
+  useEffect(() => {
+    let cancelled = false;
+    createClient()
+      .from("accounts")
+      .select("reply_target_minutes")
+      .limit(1)
+      .then(({ data }) => {
+        const v = Number(data?.[0]?.reply_target_minutes);
+        if (!cancelled && Number.isFinite(v) && v > 0) setReplyTargetMin(v);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 60_000);
@@ -442,6 +458,8 @@ export function ConversationList({
                 isActive={conv.id === activeConversationId}
                 onSelect={handleSelect}
                 t={t}
+                waitingMin={waitingMinutes(conv, now)}
+                targetMin={replyTargetMin}
               />
             ))}
           </div>
@@ -451,11 +469,22 @@ export function ConversationList({
   );
 }
 
+/** "4m", "2h 05m", "3d" */
+function formatWait(min: number): string {
+  if (min < 60) return `${min}m`;
+  if (min < 24 * 60) return `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, "0")}m`;
+  return `${Math.floor(min / 1440)}d`;
+}
+
 interface ConversationItemProps {
   conversation: Conversation;
   isActive: boolean;
   onSelect: (conversation: Conversation) => void;
   t: ReturnType<typeof useTranslations>;
+  /** Minutes the customer has waited for a reply (null = not waiting). */
+  waitingMin?: number | null;
+  /** The account's reply-time target (Settings › Inbox), default 15. */
+  targetMin?: number;
 }
 
 function ConversationItem({
@@ -463,6 +492,8 @@ function ConversationItem({
   isActive,
   onSelect,
   t,
+  waitingMin = null,
+  targetMin = 15,
 }: ConversationItemProps) {
   const dateLocale = getDateLocale(useLocale());
   const contact = conversation.contact;
@@ -528,7 +559,26 @@ function ConversationItem({
             <span className={cn("h-2 w-2 rounded-full", STATUS_COLORS[conversation.status])} title={conversation.status} />
           </div>
         </div>
-        {brand ? <BrandChip brand={brand} className="mt-1.5" /> : null}
+        {brand || (waitingMin != null && waitingMin >= 1) ? (
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            {brand ? <BrandChip brand={brand} /> : null}
+            {waitingMin != null && waitingMin >= 1 ? (
+              <span
+                className={cn(
+                  "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums",
+                  waitingMin >= targetMin
+                    ? "bg-status-critical/12 text-status-critical"
+                    : waitingMin >= targetMin / 2
+                      ? "bg-status-warning/15 text-status-warning"
+                      : "bg-muted text-muted-foreground",
+                )}
+                title={t("waitingTitle", { target: targetMin })}
+              >
+                {t("waitingFor", { time: formatWait(waitingMin) })}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
       </div>
     </button>
   );

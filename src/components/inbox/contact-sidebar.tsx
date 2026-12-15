@@ -1,5 +1,6 @@
 "use client";
 
+import { GrowthPanel } from "@/components/growth/growth-panel";
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -38,9 +39,12 @@ import { addContactTag, deleteContactTag } from "@/lib/contacts/tag-api";
 
 interface ContactSidebarProps {
   contact: Contact | null;
+  /** Open chat — enables the growth tools (cost, payment, order form). */
+  conversationId?: string | null;
+  lastInboundAt?: string | null;
 }
 
-export function ContactSidebar({ contact }: ContactSidebarProps) {
+export function ContactSidebar({ contact, conversationId = null, lastInboundAt = null }: ContactSidebarProps) {
   const tSidebar = useTranslations("Inbox.sidebar");
   const dateLocale = getDateLocale(useLocale());
   const tThread = useTranslations("Inbox.messageThread");
@@ -309,6 +313,16 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
           </div>
 
           {/* Divider */}
+          <div className="my-4 border-t border-border" />
+
+          {/* Growth tools: cost, payment, order form, quick sends */}
+          <GrowthPanel
+            key={contact.id}
+            contactId={contact.id}
+            conversationId={conversationId}
+            lastInboundAt={lastInboundAt}
+          />
+
           <div className="my-4 border-t border-border" />
 
           {/* Active Deals */}

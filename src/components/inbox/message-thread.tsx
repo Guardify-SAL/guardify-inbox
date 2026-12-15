@@ -1,5 +1,7 @@
 "use client";
 
+import { SnoozeMenu } from "@/components/growth/snooze-menu";
+import { askRatingAfterResolve } from "@/lib/growth/client";
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -92,6 +94,8 @@ interface MessageThreadProps {
   onNewMessage: (message: Message) => void;
   onUpdateMessage: (id: string, updates: Partial<Message>) => void;
   onStatusChange: (conversationId: string, status: ConversationStatus) => void;
+  /** Snooze set/cleared from the header (migration 070). */
+  onSnoozeChange?: (conversationId: string, until: string | null) => void;
   onAssignChange: (
     conversationId: string,
     assignedAgentId: string | null,
@@ -181,6 +185,7 @@ export function MessageThread({
   onNewMessage,
   onUpdateMessage,
   onStatusChange,
+  onSnoozeChange,
   onAssignChange,
   onBack,
   resyncToken = 0,
@@ -760,6 +765,10 @@ export function MessageThread({
         .eq("id", conversation.id);
 
       onStatusChange(conversation.id, status);
+      // Ask the customer for a rating when the chat is resolved (if on).
+      if (status === "closed" && conversation.status !== "closed") {
+        void askRatingAfterResolve(conversation.id);
+      }
     },
     [conversation, onStatusChange]
   );
@@ -1099,6 +1108,13 @@ export function MessageThread({
             </button>
           )}
 
+          {/* Snooze */}
+          <SnoozeMenu
+            conversationId={conversation.id}
+            snoozedUntil={conversation.snoozed_until}
+            onChange={(until) => onSnoozeChange?.(conversation.id, until)}
+          />
+
           {/* Status dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger className={cn(
@@ -1305,6 +1321,7 @@ export function MessageThread({
         onOpenTemplates={handleOpenTemplates}
         replyTo={replyTo}
         onClearReply={() => setReplyTo(null)}
+        customerWaiting={messages.length > 0 && messages[messages.length - 1].sender_type === "customer"}
       />
 
       <TemplatePicker

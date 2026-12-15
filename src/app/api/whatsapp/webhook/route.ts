@@ -16,6 +16,8 @@ import { findExistingContact, isUniqueViolation } from '@/lib/contacts/dedupe'
 import { reopenClosedConversation } from '@/lib/conversations/reopen'
 import { claimFirstInboundMessage } from '@/lib/conversations/first-inbound'
 import { captureReferralSource } from '@/lib/contacts/referral-source'
+import { recordMessageCharge } from '@/lib/whatsapp/message-charges'
+import { handleGrowthInbound } from '@/lib/growth/inbound'
 import {
   verifyMetaWebhookSignature,
   verifyTokenMatches,
@@ -85,9 +87,11 @@ interface WhatsAppMessage {
    * to advance the per-contact run.
    */
   interactive?: {
-    type: 'button_reply' | 'list_reply'
+    type: 'button_reply' | 'list_reply' | 'nfm_reply'
     button_reply?: { id: string; title: string }
     list_reply?: { id: string; title: string; description?: string }
+    /** A completed WhatsApp Flow (form). See src/lib/growth/inbound.ts. */
+    nfm_reply?: { name?: string; body?: string; response_json?: string }
   }
   /**
    * Set when the customer taps a QUICK_REPLY button on a *template*
@@ -154,6 +158,8 @@ interface WhatsAppWebhookEntry {
          * explanation. See #535.
          */
         errors?: MetaError[]
+        /** Per-message pricing (sent / delivered / read). See message-charges.ts. */
+        pricing?: unknown
       }>
     }
     field: string
@@ -437,6 +443,7 @@ async function handleStatusUpdate(
     timestamp: string
     recipient_id: string
     errors?: MetaError[]
+    pricing?: unknown
   },
   accountId: string | null
 ) {
@@ -482,6 +489,15 @@ async function handleStatusUpdate(
     occurredAt: new Date(parseInt(status.timestamp) * 1000).toISOString(),
     failure,
   })
+
+  // 2b) What Meta billed for this message (best-effort, never throws).
+  if (accountId && status.pricing) {
+    await recordMessageCharge(supabaseAdmin(), {
+      accountId,
+      wamid: status.id,
+      pricing: status.pricing,
+    })
+  }
 
   // 3) Webhook fan-out for messages we store (inbox / API sends).
   //    Runs last so a slow subscriber can't delay the mirrors above.
@@ -843,7 +859,26 @@ async function processMessage(
   // no active flows take the runner's early-exit "no_match" path
   // basically for free (one indexed SELECT for the active run).
   // ============================================================
-  const flowResult = await dispatchInboundToFlows({
+  // Growth features (order form answers, rating taps, snooze wake-up,
+  // auto-assign, push to phones). Never throws. A rating tap or a
+  // submitted form is handled here completely, so it doesn't also
+  // start a menu flow, an automation or an AI reply.
+  const growth = await handleGrowthInbound(supabaseAdmin(), {
+    accountId,
+    contactId: contactRecord.id,
+    conversationId: conversation.id,
+    ownerUserId: configOwnerUserId,
+    wamid: message.id,
+    messageType: message.type,
+    contentText,
+    interactiveReplyId,
+    interactive: message.interactive,
+    contactName: contactRecord.name ?? null,
+  })
+
+  const flowResult = growth.consumed
+    ? { consumed: true }
+    : await dispatchInboundToFlows({
     accountId,
     userId: configOwnerUserId,
     contactId: contactRecord.id,
@@ -1163,6 +1198,11 @@ async function parseMessageContent(
       // Use the human-readable title as contentText so the inbox bubble
       // renders the tap legibly ("Existing customer"), and stash the
       // stable id separately so the Flows engine can route on it.
+      if (message.interactive?.type === 'nfm_reply') {
+        // A submitted WhatsApp Flow (order form). The growth handler
+        // swaps this for a readable order summary once it's parsed.
+        return { ...empty, contentText: '📝 Form submitted' }
+      }
       const reply =
         message.interactive?.button_reply ?? message.interactive?.list_reply
       if (reply?.id) {

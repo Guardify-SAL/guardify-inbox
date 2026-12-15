@@ -1261,3 +1261,123 @@ export async function getPricingAnalytics(args: {
   const body = (await response.json()) as { currency?: unknown }
   return { currency: typeof body.currency === 'string' ? body.currency : null, body }
 }
+
+// ============================================================
+// WhatsApp Flows (forms) and catalog messages
+// ============================================================
+
+export interface SendFlowMessageArgs {
+  phoneNumberId: string
+  accessToken: string
+  to: string
+  flowId: string
+  /** Echoed back in the nfm_reply webhook so the answer can be matched. */
+  flowToken: string
+  bodyText: string
+  ctaText: string
+  headerText?: string
+  footerText?: string
+  /** First screen to open (navigate action). */
+  screen: string
+}
+
+/** Interactive `flow` message (flow_message_version 3, navigate action). */
+export async function sendFlowMessage(args: SendFlowMessageArgs): Promise<MetaSendResult> {
+  const interactive: Record<string, unknown> = {
+    type: 'flow',
+    body: { text: args.bodyText },
+    action: {
+      name: 'flow',
+      parameters: {
+        flow_message_version: '3',
+        flow_token: args.flowToken,
+        flow_id: args.flowId,
+        flow_cta: args.ctaText,
+        flow_action: 'navigate',
+        flow_action_payload: { screen: args.screen },
+      },
+    },
+  }
+  if (args.headerText) interactive.header = { type: 'text', text: args.headerText }
+  if (args.footerText) interactive.footer = { text: args.footerText }
+  return postMessage({
+    phoneNumberId: args.phoneNumberId,
+    accessToken: args.accessToken,
+    to: args.to,
+    type: 'interactive',
+    payload: interactive,
+  })
+}
+
+/** Interactive `catalog_message`: opens the WABA's connected catalog. */
+export async function sendCatalogMessage(args: {
+  phoneNumberId: string
+  accessToken: string
+  to: string
+  bodyText: string
+  footerText?: string
+  thumbnailRetailerId?: string | null
+}): Promise<MetaSendResult> {
+  const action: Record<string, unknown> = { name: 'catalog_message' }
+  if (args.thumbnailRetailerId) {
+    action.parameters = { thumbnail_product_retailer_id: args.thumbnailRetailerId }
+  }
+  const interactive: Record<string, unknown> = {
+    type: 'catalog_message',
+    body: { text: args.bodyText },
+    action,
+  }
+  if (args.footerText) interactive.footer = { text: args.footerText }
+  return postMessage({
+    phoneNumberId: args.phoneNumberId,
+    accessToken: args.accessToken,
+    to: args.to,
+    type: 'interactive',
+    payload: interactive,
+  })
+}
+
+/**
+ * Create a WhatsApp Flow on the WABA and publish it in one call
+ * (POST /{WABA_ID}/flows with flow_json + publish). Returns the flow id
+ * and any validation errors Meta reports.
+ */
+export async function createAndPublishFlow(args: {
+  wabaId: string
+  accessToken: string
+  name: string
+  categories: string[]
+  flowJson: unknown
+}): Promise<{ id: string; validationErrors: unknown[] }> {
+  const response = await fetch(`${META_API_BASE}/${encodeURIComponent(args.wabaId)}/flows`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${args.accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: args.name,
+      categories: args.categories,
+      flow_json: JSON.stringify(args.flowJson),
+      publish: true,
+    }),
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  const data = (await response.json()) as { id?: string; validation_errors?: unknown[] }
+  if (!data.id) throw new Error('Meta did not return a flow id')
+  return { id: data.id, validationErrors: data.validation_errors ?? [] }
+}
+
+/** GET /{FLOW_ID}?fields=id,name,status,validation_errors */
+export async function getFlowStatus(args: {
+  flowId: string
+  accessToken: string
+}): Promise<{ id: string; name?: string; status?: string; validation_errors?: unknown[] }> {
+  const response = await fetch(
+    `${META_API_BASE}/${encodeURIComponent(args.flowId)}?fields=${encodeURIComponent('id,name,status,validation_errors')}`,
+    { headers: { Authorization: `Bearer ${args.accessToken}` } },
+  )
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  return response.json()
+}

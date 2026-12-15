@@ -183,6 +183,10 @@ export interface Conversation {
   last_inbound_at?: string | null;
   last_reply_at?: string | null;
   closed_at?: string | null;
+  /** Hidden from the inbox until this time (migration 070). */
+  snoozed_until?: string | null;
+  /** When the rating question was sent (migration 070). */
+  csat_requested_at?: string | null;
   created_at: string;
   updated_at: string;
   contact?: Contact;

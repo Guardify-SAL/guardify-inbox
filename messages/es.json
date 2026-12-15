@@ -403,7 +403,10 @@
       "noConversations": "No se encontraron conversaciones",
       "noMessagesYet": "Aún no hay mensajes",
       "unknown": "Desconocido",
-      "newMessage": "Nuevo mensaje"
+      "newMessage": "Nuevo mensaje",
+      "filterSnoozed": "Pospuestas",
+      "waitingFor": "Esperando {time}",
+      "waitingTitle": "El cliente espera respuesta (objetivo: {target} min)"
     },
     "messageThread": {
       "backToConversations": "Volver a las conversaciones",
@@ -492,7 +495,10 @@
         "document": "documento",
         "audio": "audio"
       },
-      "uploadFailed": "Falló la carga."
+      "uploadFailed": "Falló la carga.",
+      "suggestHint": "El cliente está esperando. ¿Quieres que la IA redacte una respuesta?",
+      "suggestAction": "Redactar respuesta",
+      "suggestDismiss": "Descartar"
     },
     "bubble": {
       "photo": "Foto",
@@ -2075,7 +2081,8 @@
       "deals": "Negocios y moneda",
       "inbox": "Bandeja de entrada",
       "members": "Miembros del equipo",
-      "api": "Claves de API"
+      "api": "Claves de API",
+      "growth": "Crecimiento e integraciones"
     },
     "groups": {
       "account": "Cuenta",
@@ -3104,5 +3111,144 @@
   "AuthLayout": {
     "headline": "Todas las conversaciones de Tapmetic y Guardify, en un solo lugar.",
     "subline": "Bandeja compartida de WhatsApp, embudos, menús y automatizaciones para todo el equipo."
+  },
+  "Growth": {
+    "charges": {
+      "title": "WhatsApp fees",
+      "atLeast": "at least {cost}",
+      "counts": "{paid} paid · {free} free"
+    },
+    "panel": {
+      "markedPaid": "Marked as paid — the thank-you message is on its way",
+      "sent": {
+        "order_form": "Order form sent",
+        "catalog": "Catalog sent",
+        "rating": "Rating question sent"
+      },
+      "awaiting": "Waiting for payment",
+      "proof": "Sent a photo or file — check if it's the payment",
+      "markPaid": "Mark paid",
+      "lastOrder": "Last order form",
+      "sendOrderForm": "Send order form",
+      "sendCatalog": "Send catalog",
+      "askRating": "Ask for a rating",
+      "windowClosed": "The customer hasn't written in 24 hours, so WhatsApp only allows approved templates."
+    },
+    "snooze": {
+      "label": "Snooze",
+      "snoozed": "Snoozed",
+      "snoozedUntil": "Snoozed until {when}",
+      "unsnoozed": "Back in the inbox",
+      "unsnooze": "Unsnooze now",
+      "options": {
+        "1h": "For 1 hour",
+        "3h": "For 3 hours",
+        "tomorrow": "Until tomorrow 9:00",
+        "monday": "Until Monday 9:00"
+      }
+    },
+    "insights": {
+      "unpaid": {
+        "title": "Unpaid orders",
+        "description": "Deals waiting for payment, oldest first",
+        "none": "Nobody owes you money right now.",
+        "count": "{count, plural, =1 {# order} other {# orders}}",
+        "waiting": "waiting {time}"
+      },
+      "ads": {
+        "title": "Ads that bring buyers",
+        "description": "Leads from click-to-WhatsApp ads in this period",
+        "none": "No leads from ads in this period yet.",
+        "ad": "Ad",
+        "leads": "Leads",
+        "buyers": "Bought",
+        "revenue": "Revenue"
+      },
+      "ratings": {
+        "title": "Customer ratings",
+        "description": "How customers rated their chat after it was resolved",
+        "none": "No ratings yet. Turn them on in Settings › Growth.",
+        "count": "{count, plural, =1 {# rating} other {# ratings}}",
+        "score5": "😀 Great",
+        "score3": "🙂 OK",
+        "score1": "🙁 Not good"
+      }
+    },
+    "settings": {
+      "title": "Growth & integrations",
+      "description": "Turn on the extra tools for selling and support. Everything starts switched off.",
+      "saved": "Saved",
+      "save": "Save",
+      "copied": "Copied",
+      "copy": "Copy",
+      "loading": "Loading…",
+      "adminOnly": "Only admins and owners can change these settings.",
+      "phone": {
+        "title": "Notifications on this phone",
+        "description": "Get a notification for every new customer message, even when the app is closed.",
+        "turnOn": "Turn on",
+        "turnOff": "Turn off",
+        "on": "On for this device. You'll get chats assigned to you, or every new chat if it isn't assigned yet.",
+        "off": "Off for this device.",
+        "denied": "Notifications are blocked for this site. Allow them in your browser or phone settings, then come back.",
+        "unsupported": "This browser can't receive notifications. On iPhone, add Guardify Inbox to your Home Screen first.",
+        "unconfigured": "Notifications aren't set up on the server yet.",
+        "ios": "open whatsapp.guardify.cloud in Safari → Share → Add to Home Screen, open it from the icon, then tap Turn on.",
+        "android": "open it in Chrome → ⋮ menu → Install app (or Add to Home screen), then tap Turn on."
+      },
+      "order": {
+        "title": "WhatsApp order form",
+        "description": "A form inside WhatsApp: the customer fills in their card details and picks the card type. You get a deal in \"Order details\" with all the answers.",
+        "setup": "Set up order form",
+        "republish": "Publish again",
+        "published": "Order form is live on WhatsApp",
+        "ready": "Ready. Status on Meta: {status}. Send it from any chat's side panel.",
+        "notReady": "Not set up yet. This creates the form on your WhatsApp account (takes a few seconds)."
+      },
+      "csat": {
+        "title": "Rating after a chat is resolved",
+        "description": "When you mark a chat Resolved, the customer gets three buttons: Great, OK, Not good.",
+        "question": "Question",
+        "questionHint": "Leave empty to use the default."
+      },
+      "assign": {
+        "title": "Auto-assign new chats",
+        "description": "New, unassigned chats go to the right person automatically.",
+        "tapmetic": "Tapmetic chats go to",
+        "guardify": "Guardify chats go to",
+        "roundRobin": "Share fairly (round robin)",
+        "hint": "Round robin gives the chat to whoever is online with the fewest open chats."
+      },
+      "catalog": {
+        "title": "WhatsApp catalog",
+        "description": "Lets customers browse your cards inside WhatsApp. First create a catalog in Meta Commerce Manager and connect it to your WhatsApp account.",
+        "thumbnail": "Cover product ID (optional)",
+        "thumbnailHint": "The Content ID of the product whose photo shows on the message.",
+        "commerceManager": "Open Commerce Manager"
+      },
+      "shopify": {
+        "title": "Shopify order updates",
+        "description": "When someone orders on your Shopify store, they get \"order confirmed\" on WhatsApp, and \"on its way\" when you mark it shipped.",
+        "webhookUrl": "Webhook URL",
+        "webhookHint": "In Shopify: Settings → Notifications → Webhooks → Create webhook for \"Order creation\" and \"Order fulfillment\" (JSON), using this URL.",
+        "shop": "Shop domain",
+        "secret": "Webhook signing secret",
+        "secretSaved": "Saved. Paste a new one to replace it.",
+        "secretHint": "Shown under the webhooks list in Shopify (\"Your webhooks will be signed with…\").",
+        "orderTemplate": "Template: order confirmed",
+        "shippedTemplate": "Template: shipped",
+        "deliveryDays": "Delivery time (days)"
+      },
+      "report": {
+        "title": "Weekly report on WhatsApp",
+        "description": "Every Monday at 8:00 (Beirut), get new chats, paid orders, WhatsApp spend and customer rating for the last 7 days.",
+        "phones": "Send to",
+        "phonesHint": "Phone numbers with country code, separated by commas (up to 5).",
+        "template": "Report template: {status}",
+        "notSubmitted": "not submitted",
+        "submitTemplate": "Submit template to Meta",
+        "templateSubmitted": "Template sent to Meta for approval"
+      }
+    }
   }
 }

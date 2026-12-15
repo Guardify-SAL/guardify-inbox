@@ -1,5 +1,6 @@
 'use client';
 
+import { ChargeCost } from "@/components/growth/charge-cost";
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -464,6 +465,9 @@ export default function BroadcastDetailPage() {
           </div>
         </div>
       )}
+
+      {/* What this broadcast cost in WhatsApp fees (admins). */}
+      <ChargeCost broadcastId={broadcast.id} variant="card" className="max-w-xs" />
 
       {/* Stats — 6 cards: Total / Sent / Delivered / Read / Replied / Failed */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

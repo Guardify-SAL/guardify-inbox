@@ -9,6 +9,7 @@ export const INBOX_FILTERS = [
   "open",
   "pending",
   "closed",
+  "snoozed",
 ] as const;
 
 export type InboxFilter = (typeof INBOX_FILTERS)[number];
@@ -34,6 +35,17 @@ export function isWindowClosing(c: Conversation, now: number): boolean {
   return closesAt > now && closesAt - now <= EXPIRING_WITHIN_MS;
 }
 
+/** Snoozed until a future time (migration 070). A new customer message clears it. */
+export function isSnoozed(c: Conversation, now: number): boolean {
+  return !!c.snoozed_until && new Date(c.snoozed_until).getTime() > now;
+}
+
+/** Minutes the customer has been waiting for a reply, or null. */
+export function waitingMinutes(c: Conversation, now: number): number | null {
+  if (!isAwaitingReply(c) || !c.last_inbound_at) return null;
+  return Math.max(0, Math.floor((now - new Date(c.last_inbound_at).getTime()) / 60000));
+}
+
 function byOldestInbound(a: Conversation, b: Conversation): number {
   return (a.last_inbound_at ?? "").localeCompare(b.last_inbound_at ?? "");
 }
@@ -43,6 +55,11 @@ export function applyInboxFilter(
   filter: InboxFilter,
   now: number,
 ): Conversation[] {
+  // Snoozed chats only show under "Snoozed" until they wake up.
+  if (filter === "snoozed") return conversations.filter((c) => isSnoozed(c, now));
+  if (conversations.some((c) => isSnoozed(c, now))) {
+    conversations = conversations.filter((c) => !isSnoozed(c, now));
+  }
   switch (filter) {
     case "all":
       return conversations;

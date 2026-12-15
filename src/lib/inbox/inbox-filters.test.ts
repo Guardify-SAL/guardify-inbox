@@ -93,3 +93,17 @@ describe("applyInboxFilter", () => {
     expect(list.map((c) => c.id)).toEqual(before);
   });
 });
+
+describe("snooze", () => {
+  const NOW2 = Date.UTC(2026, 11, 15, 12);
+  const base = { user_id: "u", contact_id: "x", status: "open", unread_count: 0, created_at: "", updated_at: "" } as const;
+  const list = [
+    { ...base, id: "a" },
+    { ...base, id: "b", snoozed_until: new Date(NOW2 + 3600e3).toISOString() },
+    { ...base, id: "c", snoozed_until: new Date(NOW2 - 60e3).toISOString() },
+  ] as unknown as Parameters<typeof applyInboxFilter>[0];
+  it("hides snoozed chats until they wake, and lists them under Snoozed", () => {
+    expect(applyInboxFilter(list, "all", NOW2).map((c) => c.id)).toEqual(["a", "c"]);
+    expect(applyInboxFilter(list, "snoozed", NOW2).map((c) => c.id)).toEqual(["b"]);
+  });
+});

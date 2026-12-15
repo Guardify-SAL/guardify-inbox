@@ -31,6 +31,7 @@ import { ReplyQueueCard } from '@/components/dashboard/reply-queue-card'
 import { SetupChecklist } from '@/components/dashboard/setup-checklist'
 import { TeamCard } from '@/components/dashboard/team-card'
 import { WhatsAppCostsCard } from '@/components/dashboard/whatsapp-costs-card'
+import { GrowthInsights } from '@/components/growth/growth-insights'
 
 const POLL_MS = 60_000
 const REALTIME_DEBOUNCE_MS = 2_000
@@ -163,6 +164,8 @@ function DashboardPageInner() {
             <MessageVolumeCard data={data} />
             <ReplyQueueCard data={data} now={now} />
           </div>
+
+          <GrowthInsights days={range} />
 
           <WhatsAppCostsCard days={range} />
 

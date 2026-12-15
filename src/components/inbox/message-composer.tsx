@@ -118,6 +118,8 @@ interface MessageComposerProps {
   onOpenTemplates: () => void;
   replyTo?: ReplyDraft | null;
   onClearReply?: () => void;
+  /** The last message is from the customer: offer an AI-drafted reply. */
+  customerWaiting?: boolean;
 }
 
 function formatDuration(seconds: number): string {
@@ -140,6 +142,7 @@ export function MessageComposer({
   onOpenTemplates,
   replyTo,
   onClearReply,
+  customerWaiting = false,
 }: MessageComposerProps) {
   const t = useTranslations("Inbox.composer");
   const tGate = useTranslations("GatedButton");
@@ -272,6 +275,8 @@ export function MessageComposer({
   // Ask the AI assistant for a suggested reply and drop it into the
   // composer for the agent to edit + send. Read-only server-side —
   // nothing is sent until the agent hits Send.
+  const [dismissedFor, setDismissedFor] = useState<string | null>(null);
+
   const handleDraft = useCallback(async () => {
     if (drafting) return;
     setDrafting(true);
@@ -552,8 +557,34 @@ export function MessageComposer({
 
   // ---- Render --------------------------------------------------------
 
+  const showSuggestion =
+    customerWaiting && !readOnly && !sessionExpired && !text.trim() && dismissedFor !== conversationId;
+
   return (
     <div className="border-t border-border bg-card p-3">
+      {showSuggestion ? (
+        <div className="gi-pop mb-2 flex items-center gap-2.5 rounded-xl bg-primary-soft px-3 py-2">
+          <Sparkles className="size-4 shrink-0 text-primary" />
+          <p className="min-w-0 flex-1 text-[13px] text-primary-text">{t("suggestHint")}</p>
+          <button
+            type="button"
+            onClick={handleDraft}
+            disabled={drafting}
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-card px-2.5 py-1 text-xs font-bold text-primary-text shadow-card transition-transform hover:scale-[1.03] disabled:opacity-60"
+          >
+            {drafting ? <Loader2 className="size-3 animate-spin" /> : null}
+            {t("suggestAction")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setDismissedFor(conversationId)}
+            aria-label={t("suggestDismiss")}
+            className="shrink-0 rounded-md p-1 text-primary-text/70 hover:bg-card/60"
+          >
+            <X className="size-3.5" />
+          </button>
+        </div>
+      ) : null}
       {replyTo && (
         <div className="mb-2">
           <ReplyQuote
