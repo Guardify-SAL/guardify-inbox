@@ -1,3 +1,4 @@
+import { assertCanUse } from '@/lib/saas/entitlements'
 import { NextResponse } from 'next/server'
 
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
@@ -21,6 +22,7 @@ const KINDS = new Set<Kind>(['order_form', 'catalog', 'rating'])
 export async function POST(req: Request) {
   try {
     const { supabase, accountId } = await requireRole('agent')
+    await assertCanUse(accountId)
     const body = (await req.json().catch(() => null)) as { conversation_id?: unknown; kind?: unknown } | null
     const conversationId = typeof body?.conversation_id === 'string' ? body.conversation_id : null
     const kind = typeof body?.kind === 'string' && KINDS.has(body.kind as Kind) ? (body.kind as Kind) : null

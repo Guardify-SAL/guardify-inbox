@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
@@ -17,6 +17,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { CheckCircle, UsersRound } from "lucide-react";
+import { SAAS_MODE } from "@/lib/saas/mode";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless wrapped in Suspense — same pattern as /login.
@@ -46,10 +47,26 @@ function SignupPageInner() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const supabase = createClient();
+  // inbox.guardify.cloud: Guardify can pause new sign-ups from the admin
+  // console. Invited people can always create their account.
+  const [signupsClosed, setSignupsClosed] = useState(false);
+  useEffect(() => {
+    if (!SAAS_MODE || inviteToken) return;
+    supabase
+      .from("platform_settings")
+      .select("signups_enabled, support_whatsapp, support_email")
+      .eq("id", 1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data && data.signups_enabled === false) setSignupsClosed(true);
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inviteToken]);
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (signupsClosed) return;
 
     if (password !== confirmPassword) {
       setError(t("passwordsMismatch"));
@@ -78,19 +95,33 @@ function SignupPageInner() {
       : "/dashboard";
     const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
+    // When sign-ups are paused on inbox.guardify.cloud, the database lets
+    // invited people through by matching the invitation's hash (never the
+    // token itself).
+    let inviteTokenHash: string | undefined;
+    if (SAAS_MODE && inviteToken && window.crypto?.subtle) {
+      const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(inviteToken));
+      inviteTokenHash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: {
           full_name: fullName,
+          ...(inviteTokenHash ? { invite_token_hash: inviteTokenHash } : {}),
         },
         emailRedirectTo,
       },
     });
 
     if (error) {
-      setError(error.message);
+      setError(
+        SAAS_MODE && /database error saving new user/i.test(error.message)
+          ? "New sign-ups are paused right now. Contact Guardify to get started."
+          : error.message,
+      );
       setLoading(false);
       return;
     }
@@ -133,6 +164,26 @@ function SignupPageInner() {
               >
                 {t("backToSignIn")}
               </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (signupsClosed) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <Card className="w-full max-w-md border-border bg-card">
+          <CardHeader className="items-center text-center">
+            <CardTitle className="text-xl text-foreground">New sign-ups are paused</CardTitle>
+            <CardDescription className="text-muted-foreground">
+              We are not opening new workspaces right now. Contact Guardify and we will set you up.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-center text-sm">
+            <Link href="/login" className="font-semibold text-primary hover:underline">
+              Already have an account? Sign in
             </Link>
           </CardContent>
         </Card>

@@ -2082,7 +2082,8 @@
       "inbox": "인박스",
       "members": "팀원",
       "api": "API 키",
-      "growth": "성장 및 연동"
+      "growth": "성장 및 연동",
+      "billing": "요금제 및 결제"
     },
     "groups": {
       "account": "계정",

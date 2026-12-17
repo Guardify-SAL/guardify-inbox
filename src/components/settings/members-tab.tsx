@@ -75,6 +75,7 @@ import {
 import { InviteMemberDialog } from './invite-member-dialog';
 import { LeaveAccountCard } from './leave-account-card';
 import { SettingsPanelHead } from './settings-panel-head';
+import { SeatUsage } from '@/components/saas/seat-usage';
 import { ROLE_META } from './role-meta';
 
 interface Member {
@@ -295,6 +296,9 @@ export function MembersTab() {
           </RequireRole>
         }
       />
+
+      {/* inbox.guardify.cloud: seats used vs the plan. */}
+      <SeatUsage />
 
       {/* Live presence summary across the roster. Updates without a
           full refresh as heartbeats and the local re-derive tick land. */}

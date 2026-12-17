@@ -51,6 +51,13 @@ interface HeaderProps {
 }
 
 import { useTranslations } from "next-intl";
+import { SAAS_MODE } from '@/lib/saas/mode';
+
+// Neutral wording on the client service (the defaults name Guardify's brands).
+const SAAS_SUBTITLES: Record<string, string> = {
+  dashboard: 'How your business is doing on WhatsApp',
+  contacts: 'Everyone who has messaged your business',
+};
 
 export function Header({ onOpenSidebar }: HeaderProps) {
   const t = useTranslations("Header");
@@ -93,12 +100,14 @@ export function Header({ onOpenSidebar }: HeaderProps) {
         >
           <Menu className="h-5 w-5" />
         </button>
-        <div key={titleKey} className="gi-fade-in min-w-0">
+        <div key={pathname.startsWith("/support") ? "support" : titleKey} className="gi-fade-in min-w-0">
           <h1 className="truncate text-lg font-bold text-foreground sm:text-xl">
-            {t(titleKey as string)}
+            {pathname.startsWith("/support") ? "Help & support" : t(titleKey as string)}
           </h1>
           <p className="hidden truncate text-[12.5px] text-muted-foreground sm:block">
-            {t(`sub.${titleKey}` as string)}
+            {pathname.startsWith("/support")
+              ? "Talk to the Guardify team"
+              : SAAS_MODE && SAAS_SUBTITLES[titleKey] ? SAAS_SUBTITLES[titleKey] : t(`sub.${titleKey}` as string)}
           </p>
         </div>
       </div>

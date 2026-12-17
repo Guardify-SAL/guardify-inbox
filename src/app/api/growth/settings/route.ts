@@ -1,3 +1,4 @@
+import { assertCanUse, assertFeature } from '@/lib/saas/entitlements'
 import { NextResponse } from 'next/server'
 
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
@@ -36,6 +37,11 @@ export async function PUT(req: Request) {
     const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
     if (!body || typeof body !== 'object') {
       return NextResponse.json({ error: 'Invalid body' }, { status: 400 })
+    }
+    await assertCanUse(accountId)
+    // Turning on the Shopify connection needs a plan with integrations.
+    if (body.shopify_enabled === true || (typeof body.shopify_webhook_secret === 'string' && body.shopify_webhook_secret.trim())) {
+      await assertFeature(accountId, 'integrations')
     }
     const patch: Record<string, unknown> = {}
     for (const k of BOOL) if (typeof body[k] === 'boolean') patch[k] = body[k]

@@ -27,6 +27,7 @@
 // past its own account because the account is fixed at lookup time.
 // ============================================================
 
+import { hasFeature } from '@/lib/saas/entitlements';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { supabaseAdmin } from '@/lib/flows/admin-client';
@@ -101,6 +102,11 @@ export async function requireApiKey(
 
   if (scope && !hasScope(row.scopes, scope)) {
     throw forbidden(`This API key is missing the '${scope}' scope`);
+  }
+
+  // SaaS mode: the public API belongs to the Enterprise plan.
+  if (!(await hasFeature(row.account_id, 'api'))) {
+    throw forbidden('API access is included in the Enterprise plan of Guardify Inbox.');
   }
 
   touchLastUsed(row.id);

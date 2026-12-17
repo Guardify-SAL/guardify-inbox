@@ -2082,7 +2082,8 @@
       "inbox": "Caixa de entrada",
       "members": "Membros da equipe",
       "api": "Chaves de API",
-      "growth": "Crescimento e integrações"
+      "growth": "Crescimento e integrações",
+      "billing": "Plano e faturação"
     },
     "groups": {
       "account": "Conta",

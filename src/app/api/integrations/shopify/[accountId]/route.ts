@@ -1,3 +1,4 @@
+import { hasFeature } from '@/lib/saas/entitlements'
 import { NextResponse } from 'next/server'
 
 import { supabaseAdmin } from '@/lib/flows/admin-client'
@@ -23,6 +24,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ account
   const raw = await req.text()
   const db = supabaseAdmin()
   const settings = await loadGrowthSettings(db, accountId)
+  // inbox.guardify.cloud: store integrations are an Enterprise feature.
+  if (!(await hasFeature(accountId, 'integrations'))) {
+    return NextResponse.json({ error: 'not found' }, { status: 404 })
+  }
   if (!settings.shopify_enabled || !settings.shopify_webhook_secret) {
     return NextResponse.json({ error: 'not found' }, { status: 404 })
   }

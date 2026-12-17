@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 
+import { ServicePrivacy } from "@/components/legal/service-legal";
+import { SAAS_MODE } from "@/lib/saas/mode";
+
 // Public privacy policy for Guardify SAL's WhatsApp CRM deployment.
 // Linked from the Meta app (App settings → Basic → Privacy Policy URL).
 export const metadata: Metadata = {
@@ -11,6 +14,8 @@ const UPDATED = "9 December 2026";
 const CONTACT = "cedric.kohof@guardify.cloud";
 
 export default function PrivacyPage() {
+  // The client service (inbox.guardify.cloud) has its own policy.
+  if (SAAS_MODE) return <ServicePrivacy />;
   return (
     <main className="mx-auto max-w-3xl px-6 py-12 text-foreground">
       <h1 className="text-3xl font-semibold">Privacy Policy</h1>

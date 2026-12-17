@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SAAS_MODE } from "@/lib/saas/mode";
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import localFont from "next/font/local";
@@ -28,7 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
   return {
     ...metadata,
-    description: t("description"),
+    description: SAAS_MODE
+      ? "Team inbox, sales pipeline, broadcasts and automations for WhatsApp. By Guardify SAL."
+      : t("description"),
   };
 }
 

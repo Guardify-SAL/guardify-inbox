@@ -11,6 +11,7 @@ import {
   Crown,
   FileText,
   GitBranch,
+  LifeBuoy,
   LayoutDashboard,
   MessageCircle,
   MessageSquare,
@@ -26,6 +27,7 @@ import {
 } from "lucide-react";
 import { useWhatsAppHealth } from "@/hooks/use-whatsapp-health";
 import type { AccountRole } from "@/lib/auth/roles";
+import { SAAS_MODE } from "@/lib/saas/mode";
 
 // Per-role chip metadata used in the sidebar's account strip + the
 // Members tab roster. Keeping this near both consumers in a single
@@ -272,6 +274,21 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
         </nav>
 
         <div className="shrink-0 px-3 pb-2">
+          {SAAS_MODE ? (
+            <Link
+              href="/support"
+              aria-current={pathname.startsWith("/support") ? "page" : undefined}
+              className={cn(
+                "mb-0.5 flex items-center gap-3 rounded-[10px] px-2.5 py-2.5 text-sm font-medium transition-colors lg:py-2",
+                pathname.startsWith("/support")
+                  ? "bg-primary-soft font-semibold text-primary-text"
+                  : "text-sidebar-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              <LifeBuoy className={cn("h-[18px] w-[18px]", pathname.startsWith("/support") ? "text-primary" : "text-muted-foreground")} />
+              Help & support
+            </Link>
+          ) : null}
           <Link
             href="/settings"
             aria-current={isActive("/settings") ? "page" : undefined}

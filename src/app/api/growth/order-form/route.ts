@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 
+import { SAAS_MODE } from '@/lib/saas/mode'
+
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { readMetaErrorMessage } from '@/lib/growth/errors'
@@ -16,6 +18,8 @@ async function credentials(accountId: string) {
 
 /** GET: status of the order form on Meta (admins). */
 export async function GET() {
+  // Tapmetic's card order form exists only on Guardify's own inbox.
+  if (SAAS_MODE) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   try {
     const { accountId } = await requireRole('admin')
     const c = await credentials(accountId)
@@ -35,6 +39,8 @@ export async function GET() {
 
 /** POST: create and publish the Tapmetic order form on Meta, then remember its id (admins). */
 export async function POST() {
+  // Tapmetic's card order form exists only on Guardify's own inbox.
+  if (SAAS_MODE) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   try {
     const { accountId } = await requireRole('admin')
     const c = await credentials(accountId)

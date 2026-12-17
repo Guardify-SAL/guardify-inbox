@@ -73,6 +73,23 @@ export function toErrorResponse(err: unknown): NextResponse {
   if (err instanceof UnauthorizedError || err instanceof ForbiddenError) {
     return NextResponse.json({ error: err.message }, { status: err.status });
   }
+  // Plan limits (SaaS mode): PlanLimitError from @/lib/saas/entitlements.
+  // Matched by shape so this module doesn't import the SaaS layer.
+  if (
+    err instanceof Error &&
+    err.name === "PlanLimitError" &&
+    (err as Error & { status?: number }).status === 402
+  ) {
+    return NextResponse.json(
+      { error: err.message, code: (err as Error & { code?: string }).code ?? "plan_limit" },
+      { status: 402 },
+    );
+  }
+  // Cross-site check (assertSameOrigin in @/lib/saas/platform-admin).
+  if (err instanceof Error && err.name === "PlatformAdminError") {
+    const status = (err as Error & { status?: number }).status ?? 403;
+    return NextResponse.json({ error: err.message }, { status });
+  }
   console.error("[toErrorResponse] uncategorized error:", err);
   return NextResponse.json({ error: t("internal") }, { status: 500 });
 }

@@ -29,10 +29,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { SettingsPanelHead } from './settings-panel-head'
+import { SAAS_MODE } from '@/lib/saas/mode'
 
 type Patch = Partial<Record<string, unknown>>
 
-const SITE = 'https://whatsapp.guardify.cloud'
+// Public address of this deployment (Shopify webhook URL shown to admins).
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://whatsapp.guardify.cloud'
 
 function Section({
   icon,
@@ -257,7 +259,8 @@ export function GrowthSettingsPanel() {
         <div className="gi-skeleton h-40 rounded-2xl" />
       ) : (
         <>
-          {/* Order form */}
+          {/* Order form (Tapmetic's card order form; Guardify's own inbox only) */}
+          {!SAAS_MODE && (
           <Section
             icon={<ClipboardList className="size-4" />}
             title={t('order.title')}
@@ -276,6 +279,7 @@ export function GrowthSettingsPanel() {
             </p>
             {flowState?.state === 'error' ? <p className="text-sm text-status-critical">{flowState.error}</p> : null}
           </Section>
+          )}
 
           {/* Ratings */}
           <Section icon={<Star className="size-4" />} title={t('csat.title')} description={t('csat.description')} right={toggle('csat_enabled')}>
@@ -287,6 +291,7 @@ export function GrowthSettingsPanel() {
 
           {/* Auto-assign */}
           <Section icon={<UserCheck className="size-4" />} title={t('assign.title')} description={t('assign.description')} right={toggle('auto_assign_enabled')}>
+            {!SAAS_MODE && (
             <div className="grid gap-3 sm:grid-cols-2">
               {(['assign_tapmetic_to', 'assign_guardify_to'] as const).map((k) => (
                 <Field key={k} label={t(k === 'assign_tapmetic_to' ? 'assign.tapmetic' : 'assign.guardify')}>
@@ -304,6 +309,7 @@ export function GrowthSettingsPanel() {
                 </Field>
               ))}
             </div>
+            )}
             <p className="text-xs text-muted-foreground">{t('assign.hint')}</p>
           </Section>
 

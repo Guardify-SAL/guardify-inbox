@@ -1,3 +1,4 @@
+import { assertFeature } from '@/lib/saas/entitlements'
 import { NextResponse } from 'next/server'
 import {
   getCurrentAccount,
@@ -45,6 +46,7 @@ export async function GET(_request: Request, { params }: Params) {
 export async function PATCH(request: Request, { params }: Params) {
   try {
     const { supabase, accountId, userId } = await requireRole('admin')
+    await assertFeature(accountId, 'ai')
     const limit = checkRateLimit(`ai-kb:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
 

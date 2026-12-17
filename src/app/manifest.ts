@@ -1,3 +1,4 @@
+import { SAAS_MODE } from '@/lib/saas/mode'
 import type { MetadataRoute } from 'next'
 
 /** Lets the team install Guardify Inbox on their phone's home screen. */
@@ -5,7 +6,9 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Guardify Inbox',
     short_name: 'Inbox',
-    description: "Guardify SAL's WhatsApp inbox for Tapmetic and Guardify.",
+    description: SAAS_MODE
+      ? "Team inbox, sales pipeline and automations for WhatsApp."
+      : "Guardify SAL's WhatsApp inbox for Tapmetic and Guardify.",
     id: '/inbox',
     start_url: '/inbox',
     scope: '/',

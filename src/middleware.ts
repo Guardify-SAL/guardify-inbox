@@ -1,3 +1,4 @@
+import { SAAS_MODE } from '@/lib/saas/mode'
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
@@ -42,9 +43,10 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
-  // Public sign-up is disabled for this deployment (Guardify):
-  // /signup always goes to /login, keeping any invite token.
-  if (request.nextUrl.pathname === '/signup') {
+  // Public sign-up is disabled on Guardify's own inbox: /signup always
+  // goes to /login, keeping any invite token. On the client service
+  // (SaaS mode, inbox.guardify.cloud) anyone can sign up for a trial.
+  if (!SAAS_MODE && request.nextUrl.pathname === '/signup') {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return withRefreshedCookies(NextResponse.redirect(url))
@@ -80,7 +82,7 @@ export async function middleware(request: NextRequest) {
   // Protected pages - redirect to login if not authenticated
   // Every top-level route under src/app/(dashboard)/ belongs here —
   // middleware.test.ts reads that directory and fails on a missing one.
-  const protectedPaths = ['/dashboard', '/inbox', '/contacts', '/pipelines', '/broadcasts', '/automations', '/flows', '/agents', '/notifications', '/settings']
+  const protectedPaths = ['/dashboard', '/inbox', '/contacts', '/pipelines', '/broadcasts', '/automations', '/flows', '/agents', '/notifications', '/settings', '/support', '/admin']
   if (!user && protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'

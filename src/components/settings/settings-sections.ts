@@ -1,5 +1,6 @@
 import {
   Coins,
+  CreditCard,
   FileText,
   Inbox,
   KeyRound,
@@ -15,6 +16,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+import { SAAS_MODE } from '@/lib/saas/mode';
+
 /**
  * Settings information architecture for the redesigned page.
  *
@@ -25,6 +28,7 @@ import {
  */
 export const SETTINGS_SECTIONS = [
   'overview',
+  'billing',
   'profile',
   'security',
   'appearance',
@@ -53,6 +57,7 @@ export interface SectionMeta {
 
 export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   overview: { id: 'overview', label: 'Overview', icon: LayoutGrid, group: 'top' },
+  billing: { id: 'billing', label: 'Plan & billing', icon: CreditCard, group: 'top' },
   profile: { id: 'profile', label: 'Your profile', icon: User, group: 'account' },
   security: { id: 'security', label: 'Login & security', icon: Shield, group: 'account' },
   appearance: { id: 'appearance', label: 'Appearance', icon: Palette, group: 'account' },
@@ -73,6 +78,11 @@ export const RAIL_GROUPS: { label: string | null; group: SectionMeta['group'] }[
   { label: 'Workspace', group: 'workspace' },
 ];
 
+/** Sections shown in the rail (Plan & billing only exists on the client service). */
+export function visibleSections(): readonly SettingsSection[] {
+  return SAAS_MODE ? SETTINGS_SECTIONS : SETTINGS_SECTIONS.filter((s) => s !== 'billing');
+}
+
 function isSection(value: string | null): value is SettingsSection {
   return !!value && (SETTINGS_SECTIONS as readonly string[]).includes(value);
 }
@@ -85,6 +95,7 @@ function isSection(value: string | null): value is SettingsSection {
  */
 export function resolveSection(raw: string | null): SettingsSection {
   if (raw === 'tags' || raw === 'custom-fields') return 'fields';
+  if (raw === 'billing' && !SAAS_MODE) return DEFAULT_SECTION;
   if (isSection(raw)) return raw;
   return DEFAULT_SECTION;
 }

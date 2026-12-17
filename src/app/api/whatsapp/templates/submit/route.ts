@@ -1,3 +1,4 @@
+import { assertCanUse } from '@/lib/saas/entitlements'
 import { NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
@@ -120,6 +121,7 @@ export async function POST(request: Request) {
     const auth = await requireTemplateAdmin()
     if (!auth.ok) return auth.response
     const { supabase, accountId, userId } = auth.ctx
+    await assertCanUse(accountId)
 
     const body = await readTemplatePayload(request)
     if (!body.ok) return body.response
@@ -263,7 +265,8 @@ export async function POST(request: Request) {
     // user chasing the wrong problem.
     if (
       error instanceof UnauthorizedError ||
-      error instanceof ForbiddenError
+      error instanceof ForbiddenError ||
+      (error instanceof Error && error.name === 'PlanLimitError')
     ) {
       return toErrorResponse(error)
     }

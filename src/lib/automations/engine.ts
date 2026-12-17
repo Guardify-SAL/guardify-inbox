@@ -27,6 +27,7 @@ import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
 import { isBlockedDestinationError, pinnedFetch } from '@/lib/webhooks/pinned-fetch'
 import { getT } from '@/lib/i18n/translate'
 import { isWithinTimeWindow } from './time-of-day'
+import { hasFeature } from '@/lib/saas/entitlements'
 
 /** Step errors land in automation_logs and are shown on the logs page. */
 const tErr = getT('LibErrors.engine')
@@ -72,6 +73,9 @@ export interface DispatchInput {
  */
 export async function runAutomationsForTrigger(input: DispatchInput): Promise<void> {
   try {
+    // inbox.guardify.cloud: automations need an active plan that includes
+    // them. Always true on Guardify's own inbox.
+    if (!(await hasFeature(input.accountId, 'automations'))) return
     const db = supabaseAdmin()
 
     // Tenant isolation. `contactId` can be caller-supplied (the manual
@@ -171,6 +175,13 @@ export async function resumePendingExecution(pending: {
   parked_step_id?: string | null
   context: AutomationContext
 }): Promise<void> {
+  // inbox.guardify.cloud: a workspace whose plan stopped (or no longer
+  // includes automations) doesn't run delayed steps. Always true on
+  // Guardify's own inbox.
+  if (!(await hasFeature(pending.account_id, 'automations'))) {
+    await markPending(pending.id, 'failed')
+    return
+  }
   const db = supabaseAdmin()
   const { data: automation, error } = await db
     .from('automations')

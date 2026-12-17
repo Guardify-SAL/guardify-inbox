@@ -14,6 +14,8 @@ const tablesWithoutDomainData = new Set([
   "account_invitations",
   "member_presence",
   "pending_message_statuses",
+  // Created automatically for every workspace (trial); not user data.
+  "account_subscriptions",
 ]);
 
 function accountScopedTables(): Set<string> {

@@ -20,6 +20,7 @@
 import { NextResponse } from "next/server";
 
 import { requireRole, toErrorResponse } from "@/lib/auth/account";
+import { assertMemberSlot } from "@/lib/saas/entitlements";
 import {
   clampExpiryDays,
   generateInviteToken,
@@ -170,6 +171,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const ctx = await requireRole("admin");
+    await assertMemberSlot(ctx.accountId);
 
     // 30/min per user. The Members tab is a clicks-only UI so any
     // legitimate admin is far below this; the cap exists to keep
@@ -232,6 +234,10 @@ export async function POST(request: Request) {
       .select("id, role, label, expires_at, created_at")
       .single();
 
+    if (error?.code === "P0001" && /team members/.test(error.message)) {
+      // Seat limit enforced by the database (inbox.guardify.cloud only).
+      return NextResponse.json({ error: error.message, code: "member_limit" }, { status: 402 });
+    }
     if (error || !data) {
       console.error("[POST /api/account/invitations] insert error:", error);
       return NextResponse.json(

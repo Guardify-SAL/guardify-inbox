@@ -18,6 +18,7 @@ import { claimFirstInboundMessage } from '@/lib/conversations/first-inbound'
 import { captureReferralSource } from '@/lib/contacts/referral-source'
 import { recordMessageCharge } from '@/lib/whatsapp/message-charges'
 import { handleGrowthInbound } from '@/lib/growth/inbound'
+import { hasFeature } from '@/lib/saas/entitlements'
 import {
   verifyMetaWebhookSignature,
   verifyTokenMatches,
@@ -863,7 +864,17 @@ async function processMessage(
   // auto-assign, push to phones). Never throws. A rating tap or a
   // submitted form is handled here completely, so it doesn't also
   // start a menu flow, an automation or an AI reply.
-  const growth = await handleGrowthInbound(supabaseAdmin(), {
+  // SaaS mode: bots only run while the workspace's plan allows them.
+  // Inbound messages above are always stored, whatever the plan state.
+  // (All true when SaaS mode is off.)
+  const [planCanUse, planFlows, planAutomations, planAi] = await Promise.all([
+    hasFeature(accountId, 'use'),
+    hasFeature(accountId, 'flows'),
+    hasFeature(accountId, 'automations'),
+    hasFeature(accountId, 'ai'),
+  ])
+
+  const growth = !planCanUse ? { consumed: false } : await handleGrowthInbound(supabaseAdmin(), {
     accountId,
     contactId: contactRecord.id,
     conversationId: conversation.id,
@@ -878,6 +889,8 @@ async function processMessage(
 
   const flowResult = growth.consumed
     ? { consumed: true }
+    : !planFlows
+    ? { consumed: false }
     : await dispatchInboundToFlows({
     accountId,
     userId: configOwnerUserId,
@@ -915,7 +928,7 @@ async function processMessage(
   // BEFORE the trigger dispatch so the message that parks a run can
   // never also resume it. Flows still win: only checked if no flow
   // consumed the message. Never throws.
-  const automationConsumed = flowConsumed
+  const automationConsumed = flowConsumed || !planAutomations
     ? false
     : await resumeAwaitingReply({
         accountId,
@@ -963,7 +976,7 @@ async function processMessage(
   // logging zero steps. `runAutomationsForTrigger` owns its own try/catch
   // and never throws; the `.catch` is belt-and-braces so one trigger
   // type's failure can't skip the rest of the loop.
-  for (const triggerType of automationTriggers) {
+  for (const triggerType of planAutomations ? automationTriggers : []) {
     await runAutomationsForTrigger({
       accountId,
       triggerType,
@@ -983,7 +996,7 @@ async function processMessage(
   // the account has enabled it. Awaited inside `after()` (same reason as
   // the webhook dispatch below); `dispatchInboundToAiReply` owns its
   // eligibility gates + try/catch and never throws.
-  if (!contentConsumed && !interactiveReplyId && inboundText.trim()) {
+  if (planAi && !contentConsumed && !interactiveReplyId && inboundText.trim()) {
     await dispatchInboundToAiReply({
       accountId,
       conversationId: conversation.id,

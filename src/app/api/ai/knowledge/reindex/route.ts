@@ -1,3 +1,4 @@
+import { assertFeature } from '@/lib/saas/entitlements'
 import { NextResponse } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
@@ -19,6 +20,7 @@ const t = getT('Api')
 export async function POST() {
   try {
     const { supabase, accountId, userId } = await requireRole('admin')
+    await assertFeature(accountId, 'ai')
     const limit = checkRateLimit(`ai-kb-reindex:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
 
