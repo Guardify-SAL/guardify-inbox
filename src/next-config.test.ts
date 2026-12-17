@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
-import nextConfig from "../next.config";
+import type { NextConfig } from "next";
+import * as nextConfigModule from "../next.config";
+
+// Some hosts stage a generated next.config next to the source during build,
+// so read the default export defensively and keep the types explicit.
+const nextConfig = (nextConfigModule as unknown as { default: NextConfig }).default;
 
 async function cacheControlFor(pathname: string) {
   const rules = (await nextConfig.headers?.()) ?? [];
