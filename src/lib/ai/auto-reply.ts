@@ -8,9 +8,17 @@ import { buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
 import { latestUserMessage } from './query'
 import {
+  engineSendMedia,
   engineSendText,
   loadAccountMetaCredentials,
 } from '@/lib/flows/meta-send'
+import {
+  loadVoiceConfig,
+  storeVoiceNote,
+  synthesizeVoiceNote,
+  textForSpeech,
+  VOICE_MAX_CHARS,
+} from './voice'
 import { sendTypingIndicator } from '@/lib/whatsapp/meta-api'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
 
@@ -213,6 +221,18 @@ export async function dispatchInboundToAiReply(
     }
     if (claimed !== true) return
 
+    if (
+      await trySendVoiceReply(db, {
+        accountId,
+        userId: configOwnerUserId,
+        conversationId,
+        contactId,
+        text,
+      })
+    ) {
+      return
+    }
+
     await engineSendText({
       accountId,
       userId: configOwnerUserId,
@@ -223,6 +243,52 @@ export async function dispatchInboundToAiReply(
     })
   } catch (err) {
     console.error('[ai auto-reply] dispatch failed:', err)
+  }
+}
+
+/**
+ * Send the reply as a voice note when voice replies are on. Returns true
+ * when the voice note went out; false means "send text instead" (voice
+ * off, reply too long, or any failure before Meta accepted the audio).
+ */
+async function trySendVoiceReply(
+  db: ReturnType<typeof supabaseAdmin>,
+  args: {
+    accountId: string
+    userId: string
+    conversationId: string
+    contactId: string
+    text: string
+  },
+): Promise<boolean> {
+  const voice = loadVoiceConfig()
+  if (!voice) return false
+  const spoken = textForSpeech(args.text)
+  if (!spoken || spoken.length > VOICE_MAX_CHARS) return false
+
+  let link: string
+  try {
+    const audio = await synthesizeVoiceNote(voice, spoken)
+    link = await storeVoiceNote(db.storage, args.accountId, audio)
+  } catch (err) {
+    console.warn('[ai auto-reply] voice note failed, sending text:', err)
+    return false
+  }
+
+  try {
+    await engineSendMedia({
+      ...args,
+      kind: 'audio',
+      link,
+      aiGenerated: true,
+      transcript: args.text,
+    })
+    return true
+  } catch (err) {
+    // Meta refused the audio before sending; fall back to text so the
+    // customer still gets an answer.
+    console.warn('[ai auto-reply] voice note send failed, sending text:', err)
+    return false
   }
 }
 

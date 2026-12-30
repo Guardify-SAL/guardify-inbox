@@ -149,6 +149,12 @@ interface SendMediaEngineArgs {
   caption?: string
   /** Document-only; ignored by Meta for image/video. */
   filename?: string
+  /** Marks the persisted row `ai_generated = true` (AI voice replies). */
+  aiGenerated?: boolean
+  /** Text kept on the row for media with no caption — e.g. the words of
+   *  an AI voice note, so the inbox shows what the bot said. Not sent to
+   *  Meta. */
+  transcript?: string
 }
 
 /**
@@ -180,13 +186,20 @@ export async function engineSendMedia(
       // Media content types are allowed since migrations 001/010; the
       // caption doubles as the conversation preview.
       const preview = args.caption?.trim() || `[${args.kind}]`
+      const row: Record<string, unknown> = {
+        content_type: args.kind,
+        content_text: args.caption ?? args.transcript ?? null,
+        message_id: waMessageId,
+        status: 'sent',
+      }
+      // Only the AI voice path sets these, so flow sends keep their
+      // existing rows exactly as before.
+      if (args.aiGenerated) {
+        row.ai_generated = true
+        row.media_url = args.link
+      }
       return {
-        row: {
-          content_type: args.kind,
-          content_text: args.caption ?? null,
-          message_id: waMessageId,
-          status: 'sent',
-        },
+        row,
         lastMessageText: preview,
       }
     },
