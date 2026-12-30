@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": [
+    "node_modules",
+    "mcp-server",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.test-helper.ts",
+    "vitest.config.ts"
+  ]
+}

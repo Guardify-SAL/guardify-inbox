@@ -68,6 +68,11 @@ const APP_LOCALE = ["en", "pt", "es", "ko"].includes(process.env.NEXT_PUBLIC_APP
   : "en";
 
 const nextConfig: NextConfig = {
+  // Production builds type-check the app only, not the *.test.ts files
+  // (vitest checks those). Hostinger's build failed type-checking a test.
+  typescript: {
+    tsconfigPath: "tsconfig.build.json",
+  },
   turbopack: {
     resolveAlias: {
       "@app-messages": `./messages/${APP_LOCALE}.json`,
