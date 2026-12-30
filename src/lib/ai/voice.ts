@@ -25,7 +25,7 @@ export const VOICE_BUCKET = 'chat-media' as const
 export const VOICE_FOLDER = 'ai-voice'
 /** The voice server caps text at 3000 chars; longer replies go out as text. */
 export const VOICE_MAX_CHARS = 3000
-const TTS_TIMEOUT_MS = 60_000
+const TTS_TIMEOUT_MS = 15_000
 
 export interface VoiceConfig {
   url: string
