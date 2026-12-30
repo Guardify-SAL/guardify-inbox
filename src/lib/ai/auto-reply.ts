@@ -20,6 +20,8 @@ import {
   VOICE_MAX_CHARS,
 } from './voice'
 import { sendTypingIndicator } from '@/lib/whatsapp/meta-api'
+import { triggerMatches } from '@/lib/automations/engine'
+import type { Automation } from '@/types'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
 
 interface DispatchArgs {
@@ -80,14 +82,24 @@ export async function dispatchInboundToAiReply(
     // avoid double-texting the customer. (Relationship triggers like
     // `first_inbound_message` don't count — they're not per-message
     // auto-responders.)
+    // Only automations that actually fire on THIS message count: a
+    // keyword automation ("Opt-out", "Ads lead tag") stands the bot down
+    // only when its keyword is in the message, not on every message.
     const { data: autoResponders } = await db
       .from('automations')
-      .select('id')
+      .select('id, trigger_type, trigger_config')
       .eq('account_id', accountId)
       .eq('is_active', true)
       .in('trigger_type', ['new_message_received', 'keyword_match'])
-      .limit(1)
-    if (autoResponders && autoResponders.length > 0) return
+      .limit(100)
+    const inboundText = await latestInboundText(db, conversationId)
+    if (
+      (autoResponders ?? []).some((a) =>
+        triggerMatches(a as Automation, { message_text: inboundText }),
+      )
+    ) {
+      return
+    }
 
     const { data: conv, error: convErr } = await db
       .from('conversations')
@@ -290,6 +302,21 @@ async function trySendVoiceReply(
     console.warn('[ai auto-reply] voice note send failed, sending text:', err)
     return false
   }
+}
+
+/** Text of the customer's latest message in the conversation ('' if none). */
+async function latestInboundText(
+  db: ReturnType<typeof supabaseAdmin>,
+  conversationId: string,
+): Promise<string> {
+  const { data } = await db
+    .from('messages')
+    .select('content_text')
+    .eq('conversation_id', conversationId)
+    .eq('sender_type', 'customer')
+    .order('created_at', { ascending: false })
+    .limit(1)
+  return (data?.[0]?.content_text as string | null | undefined) ?? ''
 }
 
 async function hasNewerInbound(

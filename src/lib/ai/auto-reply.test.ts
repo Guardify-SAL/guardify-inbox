@@ -12,12 +12,12 @@ const h = vi.hoisted(() => ({
   sendTypingIndicator: vi.fn(),
   state: {
     conv: null as Record<string, unknown> | null,
-    autoResponders: [] as { id: string }[],
+    autoResponders: [] as Record<string, unknown>[],
     claim: true as boolean,
     updatePayload: null as Record<string, unknown> | null,
     updates: [] as { payload: Record<string, unknown>; isNull: string[] }[],
     rpcCalls: [] as { name: string; args: unknown }[],
-    latestInbound: [] as { message_id: string }[],
+    latestInbound: [] as { message_id: string; content_text?: string }[],
   },
 }))
 
@@ -158,12 +158,40 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     expect(systemPrompt).toContain('Returns accepted within 30 days.')
   })
 
-  it('stands down when an active message-level automation exists', async () => {
-    h.state.autoResponders = [{ id: 'auto-1' }]
+  it('stands down when an active new-message automation exists', async () => {
+    h.state.autoResponders = [
+      { id: 'auto-1', trigger_type: 'new_message_received', trigger_config: {} },
+    ]
     await dispatchInboundToAiReply(ARGS)
     expect(h.generateReply).not.toHaveBeenCalled()
     expect(h.engineSendText).not.toHaveBeenCalled()
     expect(h.sendTypingIndicator).not.toHaveBeenCalled()
+  })
+
+  it('stands down when a keyword automation matches the message', async () => {
+    h.state.latestInbound = [{ message_id: 'wamid.inbound-1', content_text: 'please STOP' }]
+    h.state.autoResponders = [
+      {
+        id: 'opt-out',
+        trigger_type: 'keyword_match',
+        trigger_config: { keywords: ['stop'], match_type: 'contains' },
+      },
+    ]
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.generateReply).not.toHaveBeenCalled()
+  })
+
+  it('still replies when a keyword automation does not match the message', async () => {
+    h.state.latestInbound = [{ message_id: 'wamid.inbound-1', content_text: 'Hi' }]
+    h.state.autoResponders = [
+      {
+        id: 'opt-out',
+        trigger_type: 'keyword_match',
+        trigger_config: { keywords: ['stop'], match_type: 'contains' },
+      },
+    ]
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.generateReply).toHaveBeenCalled()
   })
 
   it('does not send when the atomic slot claim loses the race', async () => {
