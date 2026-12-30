@@ -10,6 +10,7 @@ export const INBOX_FILTERS = [
   "pending",
   "closed",
   "snoozed",
+  "hidden",
 ] as const;
 
 export type InboxFilter = (typeof INBOX_FILTERS)[number];
@@ -55,6 +56,11 @@ export function applyInboxFilter(
   filter: InboxFilter,
   now: number,
 ): Conversation[] {
+  // Hidden chats only show under "Hidden" until an admin brings them back.
+  if (filter === "hidden") return conversations.filter((c) => !!c.hidden_at);
+  if (conversations.some((c) => !!c.hidden_at)) {
+    conversations = conversations.filter((c) => !c.hidden_at);
+  }
   // Snoozed chats only show under "Snoozed" until they wake up.
   if (filter === "snoozed") return conversations.filter((c) => isSnoozed(c, now));
   if (conversations.some((c) => isSnoozed(c, now))) {

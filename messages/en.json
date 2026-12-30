@@ -405,6 +405,7 @@
       "unknown": "Unknown",
       "newMessage": "New message",
       "filterSnoozed": "Snoozed",
+      "filterHidden": "Hidden",
       "waitingFor": "Waiting {time}",
       "waitingTitle": "Customer is waiting for a reply (target: {target} min)"
     },
@@ -615,6 +616,21 @@
       "resumed": "AI resumed.",
       "updateError": "Couldn’t update the AI assistant.",
       "networkError": "Couldn’t reach the server."
+    },
+    "chatActions": {
+      "label": "Chat options",
+      "hide": "Hide chat",
+      "unhide": "Unhide chat",
+      "hidden": "Chat hidden. Find it under Hidden.",
+      "unhidden": "Chat is back in the inbox.",
+      "delete": "Delete permanently",
+      "confirmTitle": "Delete this chat permanently?",
+      "confirmBody": "All its messages, including any invoices or files sent in it, will be deleted and can't be restored. The contact, deals, orders and ratings are kept. To keep the chat but remove it from the inbox, use Hide chat instead.",
+      "confirmDelete": "Delete permanently",
+      "deleting": "Deleting…",
+      "cancel": "Cancel",
+      "deleted": "Chat deleted.",
+      "deleteFailed": "Couldn't delete the chat."
     }
   },
   "PhoneCountrySelect": {
@@ -3098,6 +3114,9 @@
       "submitFailed": "Failed to submit template.",
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
+    },
+    "conversations": {
+      "deleteFailed": "Couldn't delete the conversation."
     }
   },
   "CommandPalette": {

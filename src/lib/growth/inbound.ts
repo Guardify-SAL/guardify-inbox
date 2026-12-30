@@ -56,6 +56,16 @@ export async function handleGrowthInbound(db: SupabaseClient, a: GrowthInboundAr
       .not('snoozed_until', 'is', null),
   )
 
+  // A customer writing again brings a hidden chat back into the inbox.
+  await step('unhide chat', () =>
+    db
+      .from('conversations')
+      .update({ hidden_at: null })
+      .eq('id', a.conversationId)
+      .eq('account_id', a.accountId)
+      .not('hidden_at', 'is', null),
+  )
+
   const score = parseCsatReply(a.interactiveReplyId)
   if (score != null) {
     result.consumed = true

@@ -87,6 +87,12 @@ describe("applyInboxFilter", () => {
     expect(applyInboxFilter(list, "all", NOW)).toBe(list);
   });
 
+  it("keeps hidden chats out of every filter except Hidden", () => {
+    const withHidden = [...list, { ...list[0], id: "hidden", hidden_at: "2026-01-01T00:00:00Z" }];
+    expect(applyInboxFilter(withHidden, "all", NOW).map((c) => c.id)).not.toContain("hidden");
+    expect(applyInboxFilter(withHidden, "hidden", NOW).map((c) => c.id)).toEqual(["hidden"]);
+  });
+
   it("does not reorder the caller's array", () => {
     const before = list.map((c) => c.id);
     applyInboxFilter(list, "waiting", NOW);

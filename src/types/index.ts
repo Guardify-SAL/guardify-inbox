@@ -185,6 +185,8 @@ export interface Conversation {
   closed_at?: string | null;
   /** Hidden from the inbox until this time (migration 070). */
   snoozed_until?: string | null;
+  /** Set while an admin has hidden the chat (migration 071). */
+  hidden_at?: string | null;
   /** When the rating question was sent (migration 070). */
   csat_requested_at?: string | null;
   created_at: string;

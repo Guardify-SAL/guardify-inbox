@@ -1,6 +1,7 @@
 "use client";
 
 import { SnoozeMenu } from "@/components/growth/snooze-menu";
+import { ChatActionsMenu } from "@/components/inbox/chat-actions-menu";
 import { askRatingAfterResolve } from "@/lib/growth/client";
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -96,6 +97,10 @@ interface MessageThreadProps {
   onStatusChange: (conversationId: string, status: ConversationStatus) => void;
   /** Snooze set/cleared from the header (migration 070). */
   onSnoozeChange?: (conversationId: string, until: string | null) => void;
+  /** Chat hidden/unhidden from the header's admin menu (migration 071). */
+  onHiddenChange?: (conversationId: string, hiddenAt: string | null) => void;
+  /** Chat permanently deleted from the header's admin menu. */
+  onConversationDeleted?: (conversationId: string) => void;
   onAssignChange: (
     conversationId: string,
     assignedAgentId: string | null,
@@ -186,6 +191,8 @@ export function MessageThread({
   onUpdateMessage,
   onStatusChange,
   onSnoozeChange,
+  onHiddenChange,
+  onConversationDeleted,
   onAssignChange,
   onBack,
   resyncToken = 0,
@@ -198,7 +205,7 @@ export function MessageThread({
   const tTimer = useTranslations("Inbox.sessionTimer");
   const tQuote = useTranslations("Inbox.replyQuote");
 
-  const { user } = useAuth();
+  const { user, canManageMembers } = useAuth();
   const { getPresence, getRow, now } = usePresence();
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -1114,6 +1121,16 @@ export function MessageThread({
             snoozedUntil={conversation.snoozed_until}
             onChange={(until) => onSnoozeChange?.(conversation.id, until)}
           />
+
+          {/* Hide / delete chat (admins and owners only) */}
+          {canManageMembers ? (
+            <ChatActionsMenu
+              conversationId={conversation.id}
+              hiddenAt={conversation.hidden_at}
+              onHiddenChange={(hiddenAt) => onHiddenChange?.(conversation.id, hiddenAt)}
+              onDeleted={() => onConversationDeleted?.(conversation.id)}
+            />
+          ) : null}
 
           {/* Status dropdown */}
           <DropdownMenu>

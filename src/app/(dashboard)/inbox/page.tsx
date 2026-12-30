@@ -604,6 +604,26 @@ function InboxPageInner() {
     [activeConversation]
   );
 
+  const handleHiddenChange = useCallback(
+    (conversationId: string, hiddenAt: string | null) => {
+      setConversations((prev) =>
+        prev.map((c) => (c.id === conversationId ? { ...c, hidden_at: hiddenAt } : c))
+      );
+      if (activeConversation?.id === conversationId) {
+        setActiveConversation((prev) => (prev ? { ...prev, hidden_at: hiddenAt } : prev));
+      }
+    },
+    [activeConversation]
+  );
+
+  const handleConversationDeleted = useCallback(
+    (conversationId: string) => {
+      setConversations((prev) => prev.filter((c) => c.id !== conversationId));
+      if (activeConversation?.id === conversationId) handleCloseConversation();
+    },
+    [activeConversation, handleCloseConversation]
+  );
+
   const handleAssignChange = useCallback(
     (conversationId: string, assignedAgentId: string | null) => {
       setConversations((prev) =>
@@ -691,6 +711,8 @@ function InboxPageInner() {
             onUpdateMessage={handleUpdateMessage}
             onStatusChange={handleStatusChange}
             onSnoozeChange={handleSnoozeChange}
+            onHiddenChange={handleHiddenChange}
+            onConversationDeleted={handleConversationDeleted}
             onAssignChange={handleAssignChange}
             onBack={handleCloseConversation}
             resyncToken={resyncToken}

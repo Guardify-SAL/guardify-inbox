@@ -405,6 +405,7 @@
       "unknown": "Desconhecido",
       "newMessage": "Nova mensagem",
       "filterSnoozed": "Adiadas",
+      "filterHidden": "Ocultas",
       "waitingFor": "Aguardando {time}",
       "waitingTitle": "O cliente aguarda resposta (meta: {target} min)"
     },
@@ -615,6 +616,21 @@
       "resumed": "IA retomada.",
       "updateError": "Não foi possível atualizar o assistente de IA.",
       "networkError": "Não foi possível conectar ao servidor."
+    },
+    "chatActions": {
+      "label": "Opções do chat",
+      "hide": "Ocultar chat",
+      "unhide": "Mostrar chat",
+      "hidden": "Chat ocultado. Encontre-o em Ocultas.",
+      "unhidden": "O chat voltou para a caixa de entrada.",
+      "delete": "Excluir permanentemente",
+      "confirmTitle": "Excluir este chat permanentemente?",
+      "confirmBody": "Todas as mensagens, incluindo faturas ou arquivos enviados, serão excluídas e não poderão ser recuperadas. O contato, negócios, pedidos e avaliações são mantidos. Para manter o chat e tirá-lo da caixa de entrada, use Ocultar chat.",
+      "confirmDelete": "Excluir permanentemente",
+      "deleting": "Excluindo…",
+      "cancel": "Cancelar",
+      "deleted": "Chat excluído.",
+      "deleteFailed": "Não foi possível excluir o chat."
     }
   },
   "PhoneCountrySelect": {
@@ -3098,6 +3114,9 @@
       "submitFailed": "Falha ao enviar o modelo.",
       "metaApiStatus": "Erro da API da Meta: {status}",
       "syncFailed": "Falha ao sincronizar os modelos"
+    },
+    "conversations": {
+      "deleteFailed": "Não foi possível excluir a conversa."
     }
   },
   "CommandPalette": {

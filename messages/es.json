@@ -405,6 +405,7 @@
       "unknown": "Desconocido",
       "newMessage": "Nuevo mensaje",
       "filterSnoozed": "Pospuestas",
+      "filterHidden": "Ocultas",
       "waitingFor": "Esperando {time}",
       "waitingTitle": "El cliente espera respuesta (objetivo: {target} min)"
     },
@@ -615,6 +616,21 @@
       "resumed": "IA reanudada.",
       "updateError": "No se pudo actualizar el asistente de IA.",
       "networkError": "No se pudo conectar con el servidor."
+    },
+    "chatActions": {
+      "label": "Opciones del chat",
+      "hide": "Ocultar chat",
+      "unhide": "Mostrar chat",
+      "hidden": "Chat oculto. Lo encontrarás en Ocultas.",
+      "unhidden": "El chat volvió a la bandeja.",
+      "delete": "Eliminar para siempre",
+      "confirmTitle": "¿Eliminar este chat para siempre?",
+      "confirmBody": "Se eliminarán todos sus mensajes, incluidas facturas o archivos enviados, y no se podrán recuperar. El contacto, los negocios, pedidos y valoraciones se conservan. Para conservar el chat y quitarlo de la bandeja, usa Ocultar chat.",
+      "confirmDelete": "Eliminar para siempre",
+      "deleting": "Eliminando…",
+      "cancel": "Cancelar",
+      "deleted": "Chat eliminado.",
+      "deleteFailed": "No se pudo eliminar el chat."
     }
   },
   "PhoneCountrySelect": {
@@ -3098,6 +3114,9 @@
       "submitFailed": "Error al enviar la plantilla.",
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
+    },
+    "conversations": {
+      "deleteFailed": "No se pudo eliminar la conversación."
     }
   },
   "CommandPalette": {
