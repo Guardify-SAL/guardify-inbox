@@ -46,14 +46,26 @@ describe('synthesizeVoiceNote', () => {
     const fetchImpl = vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { status: 200 }))
     const audio = await synthesizeVoiceNote({ url: 'http://x/tts', apiKey: 'k' }, 'hello', fetchImpl as unknown as typeof fetch)
     expect(audio.byteLength).toBe(3)
-    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
+    expect((fetchImpl.mock.calls[0] as unknown as [string])[0]).toBe('http://x/health')
+    const [url, init] = fetchImpl.mock.calls[1] as unknown as [string, RequestInit]
     expect(url).toBe('http://x/tts')
     expect((init.headers as Record<string, string>)['x-api-key']).toBe('k')
     expect(JSON.parse(init.body as string)).toEqual({ text: 'hello' })
   })
 
+  it('gives up early when the health check fails', async () => {
+    const fetchImpl = vi.fn(async () => new Response('down', { status: 502 }))
+    await expect(
+      synthesizeVoiceNote({ url: 'http://x/tts', apiKey: 'k' }, 'hi', fetchImpl as unknown as typeof fetch),
+    ).rejects.toThrow('health check')
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+  })
+
   it('throws on a non-2xx answer', async () => {
-    const fetchImpl = vi.fn(async () => new Response('no', { status: 401 }))
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{}', { status: 200 }))
+      .mockResolvedValueOnce(new Response('no', { status: 401 }))
     await expect(
       synthesizeVoiceNote({ url: 'http://x/tts', apiKey: 'bad' }, 'hi', fetchImpl as unknown as typeof fetch),
     ).rejects.toThrow('401')

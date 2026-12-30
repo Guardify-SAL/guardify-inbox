@@ -25,7 +25,10 @@ export const VOICE_BUCKET = 'chat-media' as const
 export const VOICE_FOLDER = 'ai-voice'
 /** The voice server caps text at 3000 chars; longer replies go out as text. */
 export const VOICE_MAX_CHARS = 3000
-const TTS_TIMEOUT_MS = 15_000
+/** Quick reachability check, so an unreachable server falls back to text fast. */
+const HEALTH_TIMEOUT_MS = 4_000
+/** Speech takes roughly as long as the reply is to say on the VPS CPU. */
+const TTS_TIMEOUT_MS = 60_000
 
 export interface VoiceConfig {
   url: string
@@ -68,6 +71,13 @@ export async function synthesizeVoiceNote(
   text: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<Buffer> {
+  // A server that is down or blocked answers nothing: find out in a few
+  // seconds instead of making the customer wait for the full timeout.
+  const health = await fetchImpl(new URL('health', config.url).toString(), {
+    signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS),
+  })
+  if (!health.ok) throw new Error(`voice server health check answered ${health.status}`)
+
   const res = await fetchImpl(config.url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': config.apiKey },
